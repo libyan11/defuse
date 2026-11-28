@@ -399,6 +399,41 @@ body { background-image: radial-gradient(ellipse at 50% 12%, var(--bg-glow), var
 [data-skin="d"] .case { --k1: #FFF8E3; --k2: #FFF1C9; --k3: #F5E3AE; --ke: #1A1A1A; }
 [data-skin="e"] .case { --k1: #F4F6F8; --k2: #D3D8DE; --k3: #AEB6C0; --ke: #8A939D; }
 
+/* ===== Morse code ===== */
+.morse { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.mlight { width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #6b4a1e, #2a1a08 70%); border: 5px solid #1a140f; box-shadow: inset 0 3px 8px rgba(0, 0, 0, .8), 0 2px 0 rgba(255, 255, 255, .08); transition: background .04s, box-shadow .04s; }
+.mlight.on { background: radial-gradient(circle at 38% 32%, #FFF6C8, #FFC23A 45%, #E08A00); box-shadow: 0 0 26px #FFC23A, 0 0 60px rgba(255, 194, 58, .45); }
+.fdial { display: flex; align-items: center; gap: 10px; }
+.fdial .ghost { min-width: 46px; min-height: 46px; font-size: 16px; }
+.freq { min-width: 150px; text-align: center; font-family: var(--f-mono); font-size: 32px; color: #FFB000; text-shadow: 0 0 10px rgba(255, 176, 0, .6); background: linear-gradient(180deg, #050302, #130d09); border: 2px solid #4b4036; border-radius: 10px; padding: 6px 12px; box-shadow: inset 0 4px 8px rgba(0, 0, 0, .9); direction: ltr; }
+.freq small { font-size: 13px; margin-inline-start: 6px; color: #b98a2a; }
+.morse .btn { min-width: 130px; letter-spacing: .2em; }
+
+/* ===== Maze ===== */
+.mazewrap { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; direction: ltr; }
+.mgrid { display: grid; grid-template-columns: 16px repeat(6, 32px); grid-template-rows: 16px repeat(6, 32px); gap: 2px; background: #0b0807; border: 2px solid #4b4036; border-radius: 10px; padding: 6px 8px 8px 4px; box-shadow: inset 0 4px 10px rgba(0, 0, 0, .9); }
+.mh0 { display: grid; place-items: center; font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
+.mc { position: relative; display: grid; place-items: center; }
+.mc .dot { width: 5px; height: 5px; border-radius: 50%; background: #5d5248; }
+.mc .mk { position: absolute; width: 22px; height: 22px; border-radius: 50%; border: 3px solid #4CE07A; box-shadow: 0 0 8px rgba(76, 224, 122, .5); }
+.mc .me { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px #fff, 0 0 20px rgba(255, 255, 255, .6); }
+.mc .goal { position: absolute; width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-bottom: 16px solid #FF4B3A; filter: drop-shadow(0 0 5px rgba(255, 75, 58, .7)); }
+.mpad { display: grid; grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(3, 50px); gap: 4px; }
+.mpad .ghost { min-height: 0; padding: 0; font-size: 18px; border-radius: 12px; }
+/* manual: the Morse table and the drawn mazes */
+.mtable { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 10px; font-size: 14px; direction: ltr; }
+.mtable b { display: inline-block; width: 18px; font-family: var(--f-mono); }
+.mtable span { font-family: var(--f-mono); letter-spacing: .12em; }
+.mazes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; direction: ltr; }
+.mazes figure { margin: 0; text-align: center; }
+.mazes figcaption { font-size: 12px; font-weight: 800; }
+.mazesvg { width: 100%; height: auto; }
+.mazesvg line { stroke: #2A1F14; stroke-width: 3; stroke-linecap: round; }
+.mazesvg .gd { fill: rgba(42, 31, 20, .35); }
+.mazesvg .gm { fill: none; stroke: #1B8A3E; stroke-width: 2.5; }
+.mazesvg text { font: 700 8px var(--f-body); fill: #6b5a47; }
+[data-skin="c"] .mazesvg line { stroke: #E3F2FF; } [data-skin="c"] .mazesvg .gd { fill: rgba(227, 242, 255, .4); } [data-skin="c"] .mazesvg text { fill: #9EC6F0; }
+
 /* ===== LOOK B: Army crate — olive steel, hazard stripes, amber LCD, a manila "top secret" manual ===== */
 :root[data-skin="b"] { --bg: #1E2316; --bg-2: #11150C; --bg-glow: #3E4828; --panel: #2B321F; --ink: #EEF0E2; --muted: #B5BB9E; --line: rgba(238, 240, 226, .16); --accent: #F2C230; --on-accent: #1D1A05; --mint: #9BE36B; --pink: #FF5A45; --f-display: 'Black Ops One', 'Rubik', system-ui, sans-serif; }
 [data-skin="b"] body { background-image: radial-gradient(ellipse at 50% 10%, var(--bg-glow), var(--bg) 55%, var(--bg-2)), repeating-linear-gradient(0deg, rgba(0, 0, 0, .08) 0 1px, transparent 1px 4px); }
@@ -619,7 +654,11 @@ const IND = ['FRK', 'CAR', 'SND', 'CLR', 'NSA', 'TRN'];
 const SCOL = ['red', 'blue', 'green', 'yellow'];
 const SYMS = ['★', '☆', '♠', '♣', '♥', '♦', '☀', '☾', '♫', '✂', '✈', '☎', '⚑', '✿', '☂', '⚓'];
 const WORDS = ['ABOUT', 'AFTER', 'AGAIN', 'BELOW', 'COULD', 'EVERY', 'FIRST', 'FOUND', 'GREAT', 'HOUSE', 'LARGE', 'LEARN', 'NEVER', 'OTHER', 'PLACE', 'PLANT', 'POINT', 'RIGHT', 'SMALL', 'SOUND', 'STILL', 'STUDY', 'THEIR', 'WATER', 'WORLD', 'WRITE'];
-const PAGES = ['wires', 'button', 'keypad', 'simon', 'pass'];
+const MODTYPES = ['wires', 'button', 'keypad', 'simon', 'pass', 'morse', 'maze'];
+const PAGES = MODTYPES;
+const MORSE = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..' };
+const MWORDS = ['SHELL', 'HALLS', 'SLICK', 'TRICK', 'BOXES', 'LEAKS', 'STROBE', 'BISTRO', 'FLICK', 'BOMBS', 'BREAK', 'BRICK', 'STEAK', 'STING', 'VECTOR', 'BEATS', 'CLOCK', 'FUSES', 'SPARK', 'RADIO', 'TIMER', 'LASER'];
+const DIRS = { u: [-6, 1], r: [1, 2], d: [6, 4], l: [-1, 8] };   /* maze cell = row*6 + col; open bits N=1 E=2 S=4 W=8 */
 const HEX = { red: '#E5372B', blue: '#2F6FE4', yellow: '#F2C230', black: '#1D1D1D', white: '#F2F2F2', green: '#2FBF5B' };
 
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -674,6 +713,49 @@ function genSimonRules(r) {
   return { tabs };
 }
 function genPassRules() { return { words: WORDS.slice().sort() }; }
+/* Morse: 12 words, each with its own frequency (kHz as an integer, shown as 3.505 MHz) */
+function genMorseRules(r) {
+  const words = sh(r, MWORDS).slice(0, 12);
+  const freqs = sh(r, Array.from({ length: 20 }, (_, i) => 3505 + i * 5)).slice(0, 12).sort((a, b) => a - b);
+  const mixed = sh(r, freqs);
+  return { items: words.map((w, i) => ({ w, f: mixed[i] })).sort((a, b) => (a.w < b.w ? -1 : 1)), freqs };
+}
+/* Maze: four 6×6 mazes (perfect, so there is always exactly one way through), told apart by their two green circles */
+function genMaze(r) {
+  const open = new Array(36).fill(0), seen = new Array(36).fill(false), st = [ri(r, 36)];
+  seen[st[0]] = true;
+  while (st.length) {
+    const c = st[st.length - 1], x = c % 6, y = (c / 6) | 0, nb = [];
+    if (y > 0 && !seen[c - 6]) nb.push([c - 6, 1, 4]);
+    if (x < 5 && !seen[c + 1]) nb.push([c + 1, 2, 8]);
+    if (y < 5 && !seen[c + 6]) nb.push([c + 6, 4, 1]);
+    if (x > 0 && !seen[c - 1]) nb.push([c - 1, 8, 2]);
+    if (!nb.length) { st.pop(); continue; }
+    const [n, b1, b2] = pick(r, nb);
+    open[c] |= b1; open[n] |= b2; seen[n] = true; st.push(n);
+  }
+  return open;
+}
+function genMazeRules(r) {
+  const mazes = [], keys = {};
+  while (mazes.length < 4) {
+    const a = ri(r, 36), b = ri(r, 36);
+    const k = Math.min(a, b) + '-' + Math.max(a, b);
+    if (a === b || keys[k] || mazes.some(m => m.marks.includes(a) || m.marks.includes(b))) continue;   /* every circle position belongs to one maze only */
+    keys[k] = 1;
+    mazes.push({ open: genMaze(r), marks: [a, b] });
+  }
+  return { mazes };
+}
+function mazeDist(open, a, b) {
+  const d = new Array(36).fill(-1), q = [a];
+  d[a] = 0;
+  while (q.length) {
+    const c = q.shift();
+    for (const k in DIRS) { const [o, bit] = DIRS[k]; if (open[c] & bit && d[c + o] < 0) { d[c + o] = d[c] + 1; q.push(c + o); } }
+  }
+  return d[b];
+}
 
 /* ---- one bomb ---- */
 function genBomb(r, rules, opts) {
@@ -682,11 +764,18 @@ function genBomb(r, rules, opts) {
   const serial = L() + L() + D() + L() + L() + D();
   const bat = ri(r, 5);
   const inds = sh(r, IND).slice(0, 3).map(n => ({ n, lit: r() < 0.55 }));
-  const types = sh(r, PAGES).slice(0, opts.mods);
+  const types = sh(r, MODTYPES).slice(0, opts.mods);
   const modules = types.map(t => genModule(r, t, rules, opts));
   return { serial, bat, inds, modules };
 }
 function genModule(r, t, rules, opts) {
+  if (t === 'morse') return { t, word: pick(r, rules.morse.items).w, done: false };
+  if (t === 'maze') {
+    const mz = ri(r, rules.maze.mazes.length), open = rules.maze.mazes[mz].open;
+    let pos = 0, goal = 1;
+    for (let tries = 0; tries < 80; tries++) { pos = ri(r, 36); goal = ri(r, 36); if (pos !== goal && mazeDist(open, pos, goal) >= 4) break; }
+    return { t, mz, pos, goal, done: false };
+  }
   if (t === 'wires') {
     const n = pick(r, [3, 4, 4, 5, 5, 6]);
     const w = []; for (let i = 0; i < n; i++) w.push(pick(r, WCOL));
@@ -718,7 +807,7 @@ function genModule(r, t, rules, opts) {
 }
 function makeRound(seed, opts) {
   const r = rng(seed);
-  const rules = { wires: genWiresRules(r), button: genButtonRules(r), keypad: genKeypadRules(r), simon: genSimonRules(r), pass: genPassRules() };
+  const rules = { wires: genWiresRules(r), button: genButtonRules(r), keypad: genKeypadRules(r), simon: genSimonRules(r), pass: genPassRules(), morse: genMorseRules(r), maze: genMazeRules(r) };
   return { rules, bomb: genBomb(r, rules, opts) };
 }
 
@@ -788,11 +877,26 @@ function applyAction(bomb, rules, strikes, mi, a) {
     if (String(a.word || '').toUpperCase() === m.ans) { m.done = true; return 'ok'; }
     return 'strike';
   }
+  if (m.t === 'morse') {
+    if (a.a !== 'tx') return 'noop';
+    const it = rules.morse.items.find(x => x.w === m.word);
+    if (it && (a.f | 0) === it.f) { m.done = true; return 'ok'; }
+    return 'strike';
+  }
+  if (m.t === 'maze') {
+    if (a.a !== 'move' || !DIRS[a.d]) return 'noop';
+    const [o, bit] = DIRS[a.d];
+    if (!(rules.maze.mazes[m.mz].open[m.pos] & bit)) return 'strike';   /* walked into a wall: no move */
+    m.pos += o;
+    if (m.pos === m.goal) m.done = true;
+    return 'ok';
+  }
   return 'noop';
 }
 /* what the Defuser's screen is allowed to know about a module */
-function publicModule(m) {
-  if (m.t === 'wires') return { t: m.t, w: m.w, cut: m.cut, done: m.done };
+function publicModule(m, rules) {
+  if (m.t === 'morse') return { t: m.t, sig: m.word.split('').map(ch => MORSE[ch]).join(' '), freqs: rules.morse.freqs, done: m.done };
+  if (m.t === 'maze') return { t: m.t, marks: rules.maze.mazes[m.mz].marks, pos: m.pos, goal: m.goal, done: m.done };  if (m.t === 'wires') return { t: m.t, w: m.w, cut: m.cut, done: m.done };
   if (m.t === 'button') return { t: m.t, col: m.col, label: m.label, strip: m.strip, done: m.done };
   if (m.t === 'keypad') return { t: m.t, syms: m.syms, pressed: m.pressed, p: m.p, done: m.done };
   if (m.t === 'simon') return { t: m.t, seq: m.seq, p: m.p, done: m.done };
@@ -926,6 +1030,17 @@ const AR = {
   "Turn the bomb": "تدوير القنبلة", "Turn to the left side": "أدرها لترى الجانب الأيسر", "Turn to the right side": "أدرها لترى الجانب الأيمن",
   "Tip it to see the top": "أمِلها لترى الأعلى", "Tip it to see the bottom": "أمِلها لترى الأسفل", "Front": "الأمام",
   "Drag to turn the bomb: serial number on top, batteries on the sides, indicators underneath. Tap a module to work on it.": "اسحب لتدوير القنبلة: الرقم التسلسلي في الأعلى، والبطاريات على الجانبين، والمؤشرات في الأسفل. المس وحدة للعمل عليها.",
+  "Morse code": "شيفرة مورس", "Maze": "المتاهة", "Maze {0}": "المتاهة {0}", "Blinking light": "ضوء يومض", "Lower frequency": "تردد أقل", "Higher frequency": "تردد أعلى",
+  "The light spells a word in Morse code, again and again. A long pause means it starts over.": "يتهجّى الضوء كلمة بشيفرة مورس مرة بعد مرة. التوقف الطويل يعني أنها تبدأ من جديد.",
+  "Up": "أعلى", "Down": "أسفل", "Left": "يسار", "Right": "يمين",
+  "Columns 1–6 from the left, rows 1–6 from the top. Walking into a wall is a strike.": "الأعمدة 1–6 من اليسار، والصفوف 1–6 من الأعلى. الاصطدام بجدار يُحتسب خطأ.",
+  "Looks like: a blinking light, a frequency display with arrows, and a TX button.": "شكلها: ضوء يومض، وشاشة تردد بأسهم، وزر TX.",
+  "The light spells one of the words below in Morse code, over and over. A long pause means the word is starting again. Decode it, then tell the Defuser which frequency to set before pressing TX.": "يتهجّى الضوء إحدى الكلمات أدناه بشيفرة مورس مرة بعد مرة. التوقف الطويل يعني أن الكلمة تبدأ من جديد. فُكّ الشيفرة، ثم قل للمُفكِّك أي تردد يضبط قبل أن يضغط TX.",
+  "Short blink = dot (•). Long blink = dash (—).": "ومضة قصيرة = نقطة (•). ومضة طويلة = شَرطة (—).",
+  "Words": "الكلمات", "Word": "الكلمة", "Frequency": "التردد",
+  "Looks like: a 6×6 grid of dots with two green circles, a white light and a red triangle.": "شكلها: شبكة نقاط 6×6 فيها دائرتان خضراوان وضوء أبيض ومثلث أحمر.",
+  "Ask where the two green circles are (column, row) to find the right maze below. Then guide the white light to the red triangle one step at a time. The walls are only in this manual: walking into one is a strike.": "اسأل عن مكان الدائرتين الخضراوين (العمود، الصف) لتجد المتاهة الصحيحة أدناه. ثم وجّه الضوء الأبيض إلى المثلث الأحمر خطوة بخطوة. الجدران موجودة في هذا الدليل فقط: الاصطدام بأحدها يُحتسب خطأ.",
+  "Wires, a big button, a symbol keypad, colour pads, a letter lock, Morse code and a maze. Defuse every one before the clock runs out.": "أسلاك، وزر كبير، ولوحة رموز، وأزرار ملونة، وقفل حروف، وشيفرة مورس، ومتاهة. فكّكوها كلها قبل أن ينتهي الوقت.",
   "Manual": "الدليل", "Split between Experts": "مقسوم بين الخبراء", "Every Expert sees it all": "كل خبير يرى الدليل كاملاً",
   "{0} is the Defuser. You have the whole manual below. Look it over now.": "{0} هو المُفكِّك. معك الدليل كاملاً أدناه. اطّلع عليه الآن.",
   "For an easier game the host can set Manual to \"Every Expert sees it all\".": "للعبة أسهل يمكن للمضيف ضبط «الدليل» على «كل خبير يرى الدليل كاملاً».",
@@ -960,7 +1075,7 @@ let timer = null, token = 0;
 let pickFor = '', shownOver = null;
 let homeMsg = '', homeErr = false;
 let localEnd = 0, lastV = null;
-let loc = { key: '', sel: {}, pass: {}, tab: '', names: false, hold: null, zoom: null, rx: -14, ry: -20 };
+let loc = { key: '', sel: {}, pass: {}, freq: {}, tab: '', names: false, hold: null, zoom: null, rx: -14, ry: -20 };
 
 /* ================= game engine (runs on the host) ================= */
 function newPlayer(id, name) { return { id, name, bot: false, online: true, score: 0, wins: 0 }; }
@@ -1155,7 +1270,7 @@ function viewFor(pid) {
   if (S.phase === 'ready' || S.phase === 'play') {
     v.holders = {};
     Object.keys(S.pages).forEach(id => { const p = S.players[idxOf(id)]; if (p) S.pages[id].forEach(pg => { (v.holders[pg] = v.holders[pg] || []).push(p.name); }); });
-    if (v.role === 'def' && S.phase === 'play') v.bomb = { serial: S.bomb.serial, bat: S.bomb.bat, inds: S.bomb.inds, modules: S.bomb.modules.map(publicModule) };
+    if (v.role === 'def' && S.phase === 'play') v.bomb = { serial: S.bomb.serial, bat: S.bomb.bat, inds: S.bomb.inds, modules: S.bomb.modules.map(m => publicModule(m, S.rules)) };
     if (v.role === 'exp') v.pages = heldPages(pid).map(id => ({ id, rules: S.rules[id] }));
   }
   return v;
@@ -1465,7 +1580,7 @@ function leave(msg) {
 
 /* ================= the manual ================= */
 const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'];
-const PNAME = { wires: 'Wires', button: 'Big button', keypad: 'Symbol keypad', simon: 'Colour pads', pass: 'Letter lock' };
+const PNAME = { wires: 'Wires', button: 'Big button', keypad: 'Symbol keypad', simon: 'Colour pads', pass: 'Letter lock', morse: 'Morse code', maze: 'Maze' };
 const chip = c => `<span class="sw" style="--c:${HEX[c]}"></span>${esc(tr(c))}`;
 const kw = t => `<span class="kw">${esc(tr(t))}</span>`;
 const ordw = (p, n) => tr(p === n - 1 ? 'last' : ORD[p]);
@@ -1518,7 +1633,34 @@ function pageBasics() {
   return `<p>${tr('The Defuser reads these from the bomb: the serial number (6 characters), the number of batteries, and the indicators (each one is lit or unlit).')}</p>
     <ul><li>${tr('Vowels are A, E, I, O and U.')}</li><li>${tr('Odd digits are 1, 3, 5, 7 and 9.')}</li><li>${tr('After every strike the clock runs faster.')}</li><li>${tr('Talk, never show. The Defuser must not look at the Experts\' screens, and Experts must not look at the bomb.')}</li></ul>`;
 }
-const PAGEFN = { wires: pageWires, button: pageButton, keypad: pageKeypad, simon: pageSimon, pass: pagePass };
+function pageMorse(R) {
+  const abc = Object.keys(MORSE).map(ch => `<div><b>${ch}</b> <span>${MORSE[ch].replace(/\./g, '•').replace(/-/g, '—')}</span></div>`).join('');
+  const rows = R.items.map(it => `<tr><td>${it.w}</td><td><b>${(it.f / 1000).toFixed(3)} MHz</b></td></tr>`).join('');
+  return `<p class="look">${tr('Looks like: a blinking light, a frequency display with arrows, and a TX button.')}</p>
+    <p>${tr('The light spells one of the words below in Morse code, over and over. A long pause means the word is starting again. Decode it, then tell the Defuser which frequency to set before pressing TX.')}</p>
+    <h4>${tr('Morse code')}</h4><p>${tr('Short blink = dot (•). Long blink = dash (—).')}</p><div class="mtable">${abc}</div>
+    <h4>${tr('Words')}</h4><table><tr><th>${tr('Word')}</th><th>${tr('Frequency')}</th></tr>${rows}</table>`;
+}
+function mazeSVG(M, k) {
+  const s = 22, o = 14;
+  let g = '';
+  for (let i = 1; i <= 6; i++) g += `<text x="${o + (i - .5) * s}" y="9" text-anchor="middle">${i}</text><text x="6" y="${o + (i - .5) * s + 3}" text-anchor="middle">${i}</text>`;
+  for (let c = 0; c < 36; c++) {
+    const x = c % 6, y = (c / 6) | 0, X = o + x * s, Y = o + y * s, cx = X + s / 2, cy = Y + s / 2;
+    g += M.marks.includes(c) ? `<circle class="gm" cx="${cx}" cy="${cy}" r="7"/>` : `<circle class="gd" cx="${cx}" cy="${cy}" r="1.8"/>`;
+    if (!(M.open[c] & 1)) g += `<line x1="${X}" y1="${Y}" x2="${X + s}" y2="${Y}"/>`;
+    if (!(M.open[c] & 8)) g += `<line x1="${X}" y1="${Y}" x2="${X}" y2="${Y + s}"/>`;
+    if (x === 5) g += `<line x1="${X + s}" y1="${Y}" x2="${X + s}" y2="${Y + s}"/>`;
+    if (y === 5) g += `<line x1="${X}" y1="${Y + s}" x2="${X + s}" y2="${Y + s}"/>`;
+  }
+  return `<figure><svg class="mazesvg" viewBox="0 0 ${o + 6 * s + 4} ${o + 6 * s + 4}" role="img" aria-label="${esc(tr('Maze {0}', k + 1))}">${g}</svg><figcaption>${tr('Maze {0}', k + 1)}</figcaption></figure>`;
+}
+function pageMaze(R) {
+  return `<p class="look">${tr('Looks like: a 6×6 grid of dots with two green circles, a white light and a red triangle.')}</p>
+    <p>${tr('Ask where the two green circles are (column, row) to find the right maze below. Then guide the white light to the red triangle one step at a time. The walls are only in this manual: walking into one is a strike.')}</p>
+    <div class="mazes">${R.mazes.map(mazeSVG).join('')}</div>`;
+}
+const PAGEFN = { wires: pageWires, button: pageButton, keypad: pageKeypad, simon: pageSimon, pass: pagePass, morse: pageMorse, maze: pageMaze };
 
 /* ================= rendering ================= */
 function isHostRole() { return role === 'host'; }
@@ -1581,7 +1723,7 @@ function renderGame() {
   if (!V) return;
   renderNet();
   const key = V.game + '-' + V.round;
-  if (loc.key !== key) loc = { key, sel: {}, pass: {}, tab: '', names: loc.names, hold: null, zoom: null, rx: DEF_RX, ry: DEF_RY };
+  if (loc.key !== key) loc = { key, sel: {}, pass: {}, freq: {}, tab: '', names: loc.names, hold: null, zoom: null, rx: DEF_RX, ry: DEF_RY };
   if (V.phase !== 'over' && $('sheet').dataset.kind === 'results') closeModal();
   $('roundNo').textContent = V.phase === 'over' ? tr('Game over') : tr('Round {0} of {1}', Math.min(V.round + 1, V.rounds), V.rounds);
   /* feedback: a strike, a result */
@@ -1674,6 +1816,24 @@ function modHTML(m, mi, thumb) {
   } else if (m.t === 'simon') {
     body = `<div class="simon" data-simon="${mi}">${SCOL.map(c => `<button type="button" class="pad" data-act="pad" data-m="${mi}" data-c="${c}" style="--pc:${HEX[c]}" aria-label="${esc(tr(c))}"></button>`).join('')}</div>
       <div class="pips">${m.seq.map((_, i) => `<i class="${i < m.p ? 'on' : ''}"></i>`).join('')}</div><p class="mnote">${tr('Watch the flashes, tell the Experts, press what they say.')}</p>`;
+  } else if (m.t === 'morse') {
+    const fi = loc.freq[mi] || 0;
+    body = `<div class="morse"><div class="mlight" data-morse="${mi}" aria-label="${esc(tr('Blinking light'))}"></div>
+      <div class="fdial"><button type="button" class="ghost" data-act="fdn" data-m="${mi}" aria-label="${esc(tr('Lower frequency'))}">◀</button><div class="freq">${(m.freqs[fi] / 1000).toFixed(3)}<small>MHz</small></div><button type="button" class="ghost" data-act="fup" data-m="${mi}" aria-label="${esc(tr('Higher frequency'))}">▶</button></div>
+      <button class="btn primary" type="button" data-act="tx" data-m="${mi}">TX</button></div>
+      <p class="mnote">${tr('The light spells a word in Morse code, again and again. A long pause means it starts over.')}</p>`;
+  } else if (m.t === 'maze') {
+    let cells = '<span class="mh0"></span>' + [1, 2, 3, 4, 5, 6].map(n => `<span class="mh0">${n}</span>`).join('');
+    for (let y = 0; y < 6; y++) {
+      cells += `<span class="mh0">${y + 1}</span>`;
+      for (let x = 0; x < 6; x++) {
+        const c = y * 6 + x, mk = m.marks.includes(c), me = m.pos === c, g = m.goal === c;
+        cells += `<span class="mc">${mk ? '<i class="mk"></i>' : ''}${g ? '<i class="goal"></i>' : ''}${me ? '<i class="me"></i>' : ''}${!mk && !g && !me ? '<i class="dot"></i>' : ''}</span>`;
+      }
+    }
+    const b = d => `<button type="button" class="ghost" data-act="mv" data-m="${mi}" data-d="${d}" aria-label="${esc(tr({ u: 'Up', d: 'Down', l: 'Left', r: 'Right' }[d]))}">${{ u: '▲', d: '▼', l: '◀', r: '▶' }[d]}</button>`;
+    body = `<div class="mazewrap"><div class="mgrid" role="img" aria-label="${esc(tr('Maze'))}">${cells}</div><div class="mpad"><span></span>${b('u')}<span></span>${b('l')}<span></span>${b('r')}<span></span>${b('d')}<span></span></div></div>
+      <p class="mnote">${tr('Columns 1–6 from the left, rows 1–6 from the top. Walking into a wall is a strike.')}</p>`;
   } else {
     const cur = loc.pass[mi] || (loc.pass[mi] = [0, 0, 0, 0, 0]);
     body = `<div class="pcols">${m.cols.map((c, j) => `<div class="pcol"><button type="button" data-act="pup" data-m="${mi}" data-j="${j}" aria-label="${esc(tr('Next letter'))}">▲</button><div class="pl">${c[cur[j]]}</div><button type="button" data-act="pdn" data-m="${mi}" data-j="${j}" aria-label="${esc(tr('Previous letter'))}">▼</button></div>`).join('')}</div>
@@ -1855,6 +2015,26 @@ setInterval(() => {
   });
 }, 380);
 
+/* ---- the Morse light: dot = 1 unit on, dash = 3, 1 off between signals, 3 between letters, 9 before it starts again ---- */
+const MUNIT = 240, morseTL = {};
+function morseTimeline(sig) {
+  if (morseTL[sig]) return morseTL[sig];
+  const seg = [];
+  sig.split(' ').forEach(code => { code.split('').forEach(s => { seg.push([1, s === '.' ? 1 : 3], [0, 1]); }); seg[seg.length - 1][1] = 3; });
+  seg[seg.length - 1][1] = 9;
+  return (morseTL[sig] = { seg, tot: seg.reduce((n, x) => n + x[1], 0) });
+}
+setInterval(() => {
+  if (!V || V.phase !== 'play' || V.role !== 'def' || !V.bomb) return;
+  V.bomb.modules.forEach((m, mi) => {
+    if (m.t !== 'morse') return;
+    const tl = morseTimeline(m.sig);
+    let u = Math.floor(Date.now() / MUNIT) % tl.tot, on = false;
+    for (const [o, len] of tl.seg) { if (u < len) { on = !!o; break; } u -= len; }
+    document.querySelectorAll(`[data-morse="${mi}"]`).forEach(el => el.classList.toggle('on', on && !m.done));   /* the zoomed module and its slot */
+  });
+}, 60);
+
 /* ================= modals ================= */
 function openModal(html, kind) { $('sheet').innerHTML = html; $('sheet').dataset.kind = kind || ''; $('modal').hidden = false; const f = $('sheet').querySelector('button, input, select'); if (f && kind !== 'results') f.focus(); }
 function closeModal() { $('modal').hidden = true; $('sheet').innerHTML = ''; $('sheet').dataset.kind = ''; }
@@ -1865,7 +2045,7 @@ function openRules() {
     <li><b>${tr('Two sides.')}</b> ${tr('One player is the Defuser: they see the bomb but not the manual. Everyone else is an Expert: they hold pages of the manual but cannot see the bomb.')}</li>
     <li><b>${tr('Talk.')}</b> ${tr('The Defuser describes what is on the bomb. The Experts find the matching rule and say what to do. No peeking at each other\'s screens!')}</li>
     <li><b>${tr('Split manual.')}</b> ${tr('The pages are shared out between the Experts, so find out who holds the page you need. The rules change every round, so you cannot learn them by heart.')} ${tr('For an easier game the host can set Manual to "Every Expert sees it all".')}</li>
-    <li><b>${tr('Modules.')}</b> ${tr('Wires, a big button, a symbol keypad, colour pads and a letter lock. Defuse every one before the clock runs out.')}</li>
+    <li><b>${tr('Modules.')}</b> ${tr('Wires, a big button, a symbol keypad, colour pads, a letter lock, Morse code and a maze. Defuse every one before the clock runs out.')}</li>
     <li><b>${tr('Strikes.')}</b> ${tr('Every mistake is a strike and makes the clock run faster. Too many strikes and the bomb blows.')}</li>
     <li><b>${tr('Rotation.')}</b> ${tr('Each round the next player becomes the Defuser.')}</li>
     <li><b>${tr('Points.')}</b> ${tr('Everyone scores for the team each round: 10 per module, 20 for defusing it, minus 5 per strike. The Defuser also earns up to 20 speed points.')}</li>
@@ -1999,6 +2179,9 @@ $('stage').addEventListener('click', e => {
   else if (a === 'sym') act('mod', { i: mi, a: 'sym', s: +t.dataset.s });
   else if (a === 'pad') act('mod', { i: mi, a: 'pad', c: t.dataset.c });
   else if (a === 'pup' || a === 'pdn') { const cur = loc.pass[mi] || (loc.pass[mi] = [0, 0, 0, 0, 0]), j = +t.dataset.j; cur[j] = (cur[j] + (a === 'pup' ? 1 : 5)) % 6; renderStage(); }
+  else if (a === 'fup' || a === 'fdn') { const n = m.freqs.length; loc.freq[mi] = ((loc.freq[mi] || 0) + (a === 'fup' ? 1 : n - 1)) % n; renderStage(); }
+  else if (a === 'tx') act('mod', { i: mi, a: 'tx', f: m.freqs[loc.freq[mi] || 0] });
+  else if (a === 'mv') act('mod', { i: mi, a: 'move', d: t.dataset.d });
   else if (a === 'psub') { const cur = loc.pass[mi] || [0, 0, 0, 0, 0]; act('mod', { i: mi, a: 'submit', word: m.cols.map((c, j) => c[cur[j]]).join('') }); }
 });
 /* the big button: tap or hold, judged when you let go */
@@ -2095,7 +2278,7 @@ function startDemo(kind) {
   S.rules = g.rules; S.bomb = g.bomb; S.totalMs = 300000;
   if (/[?&]manual=full/.test(location.search)) S.opts.manual = 'full';
   S.pages = S.opts.manual === 'full' ? Object.fromEntries(S.order.filter(id => id !== S.defId).map(id => [id, PAGES.slice()])) : dealPages(rng(7), S.order.filter(id => id !== S.defId));
-  S.bomb.modules[S.bomb.modules.length - 1].done = true;
+  S.bomb.modules[Math.min(3, S.bomb.modules.length - 1)].done = true;   /* one module already defused, to show the green light */
   S.players.forEach((p, i) => { p.score = [40, 35, 40, 25][i]; });
   S.strikes = 1; S.phase = 'play'; S.endsAt = Date.now() + 247000;
   step();
@@ -2103,7 +2286,8 @@ function startDemo(kind) {
   else if (kind === 'boom') end(false, 'strikes');
   else if (kind === 'over') { S.round = S.rounds - 1; end(true); next(); }
   else if (kind === 'menu') $('btnMenu').click();
-  else if (kind === 'zoom') { loc.zoom = 2; $('stage')._h = ''; renderHud(); renderStage(); }
+  else if (kind === 'exp') { const tb = (location.search.match(/[?&]tab=(\w+)/) || [])[1]; if (tb) { loc.tab = tb; $('stage')._h = ''; renderStage(); } }
+  else if (kind === 'zoom') { loc.zoom = +((location.search.match(/[?&]z=(\d)/) || [])[1] || 2); $('stage')._h = ''; renderHud(); renderStage(); }
   else if (kind === 'side') { loc.rx = -38; loc.ry = 58; $('stage')._h = ''; renderStage(); }
   else if (kind === 'under') { loc.rx = 52; loc.ry = -24; $('stage')._h = ''; renderStage(); }
 }

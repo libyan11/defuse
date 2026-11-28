@@ -5,7 +5,7 @@ A bomb-defusal party game for phones. Part of [Game Night](https://libyan11.gith
 One player is the **Defuser**: they get a 3D bomb they can turn over in their hands, with a timer, modules on the front, a serial number on top, batteries on the sides and indicators underneath. Everyone else is an **Expert**: they hold pages of the bomb manual, but can't see the bomb. Nobody looks at anyone else's screen. The Defuser describes, the Experts find the rule, and the clock keeps ticking.
 
 - 2 to 8 players, each on their own phone, in an online room.
-- Five kinds of module: wires, a big button, a symbol keypad, colour pads and a letter lock.
+- Seven kinds of module: wires, a big button, a symbol keypad, colour pads, a letter lock, Morse code and a maze.
 - The manual is split between the Experts, so you have to find out who holds the page you need.
 - The rules are generated fresh every round, so they can't be learned by heart.
 - Every mistake is a strike and speeds up the clock.
