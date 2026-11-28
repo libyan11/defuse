@@ -1717,7 +1717,9 @@ function bombHTML() {
 function sizeBomb() {
   const w = $('stage3d');
   if (!w) return;
-  const cw = Math.max(240, Math.min($('stage').clientWidth - 30, 500) * 0.86);
+  /* fit the width, and also the height (short landscape screens): the bomb needs about 1.07 × its width plus the controls */
+  const byW = Math.min($('stage').clientWidth - 30, 500) * 0.86, byH = ($('stage').clientHeight - 160) / 1.07;
+  const cw = Math.max(200, Math.min(byW, byH > 0 ? byH : byW));
   const pad = 12, gap = 8, slot = (cw - 2 * pad - 2 * gap) / 3, ch = 2 * slot + 2 * pad + gap, cd = Math.round(cw * 0.32);
   [['--cw', cw + 'px'], ['--ch', ch + 'px'], ['--cd', cd + 'px'], ['--slot', slot + 'px'], ['--ts', slot / 280]].forEach(([k, v]) => w.style.setProperty(k, v));
 }
