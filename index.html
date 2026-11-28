@@ -388,6 +388,9 @@ body { background-image: radial-gradient(ellipse at 50% 12%, var(--bg-glow), var
 .rotbar .ghost { min-width: 44px; min-height: 42px; font-size: 15px; }
 .mnote.center { text-align: center; }
 .zoom-panel { display: flex; flex-direction: column; gap: 10px; }
+.flipnote { color: var(--accent); font-weight: 800; }
+.set-row label.wide { flex-basis: 100%; }
+.rotbar { flex-wrap: wrap; }
 .zoom-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .zl { font-family: var(--f-mono); font-size: 20px; color: var(--accent); }
 [data-skin="b"] .case { --k1: #5E6A41; --k2: #3A4227; --k3: #22281A; --ke: #707E4B; }
@@ -408,6 +411,21 @@ body { background-image: radial-gradient(ellipse at 50% 12%, var(--bg-glow), var
 .freq { min-width: 150px; text-align: center; font-family: var(--f-mono); font-size: 32px; color: #FFB000; text-shadow: 0 0 10px rgba(255, 176, 0, .6); background: linear-gradient(180deg, #050302, #130d09); border: 2px solid #4b4036; border-radius: 10px; padding: 6px 12px; box-shadow: inset 0 4px 8px rgba(0, 0, 0, .9); direction: ltr; }
 .freq small { font-size: 13px; margin-inline-start: 6px; color: #b98a2a; }
 .morse .btn { min-width: 130px; letter-spacing: .2em; }
+
+/* ===== Complicated wires, Who's on First, Memory ===== */
+.cw .cwrow { display: flex; align-items: center; gap: 8px; }
+.cw .cwrow .wire { flex: 1; }
+.cled { width: 14px; height: 14px; border-radius: 50%; flex: none; background: #2a2420; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .8); }
+.cled.on { background: radial-gradient(circle at 35% 30%, #fff, #ffe9a8 40%, #ffb000); box-shadow: 0 0 10px #ffc23a; }
+.cstar { width: 20px; flex: none; text-align: center; font-size: 19px; color: #ece3d2; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); }
+.wof, .memm { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.wscreen, .memd { min-width: 200px; min-height: 58px; display: grid; place-items: center; padding: 6px 14px; font-family: var(--f-mono); font-size: 28px; letter-spacing: .06em; color: #9BE36B; text-shadow: 0 0 10px rgba(155, 227, 107, .5); background: linear-gradient(180deg, #050302, #130d09); border: 2px solid #4b4036; border-radius: 10px; box-shadow: inset 0 4px 8px rgba(0, 0, 0, .9); direction: ltr; }
+.memd { min-width: 96px; font-size: 46px; }
+.wbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; max-width: 320px; direction: ltr; }
+.memb { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; max-width: 320px; direction: ltr; }
+.wbtn { min-height: 48px; border-radius: 10px; border: 2px solid #5b4d41; color: var(--ink); font-family: var(--f-mono); font-size: 18px; background: linear-gradient(180deg, #4a3f35, #271f18 65%, #1c1611); box-shadow: 0 5px 0 #0b0806, 0 8px 12px rgba(0, 0, 0, .45), inset 0 2px 0 rgba(255, 255, 255, .18); transition: transform .07s, box-shadow .07s; }
+.wbtn:active { transform: translateY(4px); box-shadow: 0 1px 0 #0b0806; }
+[data-skin="b"] .wbtn { border-color: #737F4D; background: linear-gradient(180deg, #626E44, #3A4228 65%, #2A301C); box-shadow: 0 5px 0 #0F120A, 0 8px 12px rgba(0, 0, 0, .45), inset 0 2px 0 rgba(255, 255, 255, .2); }
 
 /* ===== Maze ===== */
 .mazewrap { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; direction: ltr; }
@@ -444,6 +462,7 @@ body { background-image: radial-gradient(ellipse at 50% 12%, var(--bg-glow), var
 [data-skin="b"] .btn.primary { background-image: linear-gradient(180deg, #FFE07A, #F2C230 50%, #CC9A0E); border-color: #FFEBA6; box-shadow: 0 4px 0 #6E5205, 0 10px 18px rgba(242, 194, 48, .3); }
 [data-skin="b"] .bigbtn { border-color: #3A4226; }
 [data-skin="b"] .page { position: relative; background: linear-gradient(180deg, #EBDDAE, #DCC98F); border-inline-start-color: #4E5A2A; }
+[data-skin="b"] .page h3 { padding-inline-end: 112px; }   /* room for the stamp, so long titles wrap instead of hiding under it */
 [data-skin="b"] .page::after { content: 'TOP SECRET'; position: absolute; top: 14px; inset-inline-end: 10px; transform: rotate(8deg); font-family: var(--f-display); font-size: 15px; color: #B0281A; border: 2px solid #B0281A; padding: 2px 8px; border-radius: 4px; opacity: .55; pointer-events: none; }
 [data-skin="b"] .room-code { text-shadow: 0 3px 0 #6E5205, 0 8px 14px rgba(0, 0, 0, .6); }
 [data-skin="b"] .big-pts { text-shadow: 0 3px 0 #6E5205; }
@@ -590,8 +609,9 @@ body { background-image: radial-gradient(ellipse at 50% 12%, var(--bg-glow), var
       <h3 id="lCount">Players</h3>
       <ul class="plist" id="lPlayers"></ul>
       <div class="set-row" id="lSet">
-        <label><span data-t>Modules on the bomb</span> <select class="input" id="lMods"><option value="2">2 (easy)</option><option value="3">3</option><option value="4">4 (hard)</option></select></label>
-        <label><span data-t>Time per bomb</span> <select class="input" id="lMins"><option value="3">3 minutes</option><option value="5">5 minutes</option><option value="7">7 minutes</option></select></label>
+        <label class="wide"><span data-t>Difficulty</span> <select class="input" id="lDiff"><option value="easy">Easy: 3 modules, 5 minutes</option><option value="normal">Normal: 4 modules, 5 minutes</option><option value="hard">Hard: 6 modules, 7 minutes</option><option value="expert">Expert: 9 modules, 10 minutes, 2 strikes</option><option value="custom">Custom</option></select></label>
+        <label><span data-t>Modules on the bomb</span> <select class="input" id="lMods"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></label>
+        <label><span data-t>Time per bomb</span> <select class="input" id="lMins"><option value="3">3 minutes</option><option value="5">5 minutes</option><option value="7">7 minutes</option><option value="10">10 minutes</option></select></label>
         <label><span data-t>Strikes allowed</span> <select class="input" id="lStr"><option value="2">2</option><option value="3">3</option></select></label>
         <label><span data-t>Turns as Defuser</span> <select class="input" id="lTurns"><option value="1">1 each</option><option value="2">2 each</option></select></label>
         <label><span data-t>Manual</span> <select class="input" id="lManual"><option value="split">Split between Experts</option><option value="full">Every Expert sees it all</option></select></label>
@@ -643,7 +663,7 @@ body { background-image: radial-gradient(ellipse at 50% 12%, var(--bg-glow), var
 (() => {
 'use strict';
 const MAX_PLAYERS = 8, MIN_PLAYERS = 2;
-const MODS = [2, 3, 4], MINS = [3, 5, 7], STRIKES = [2, 3], TURNS = [1, 2];
+const MODS = [2, 3, 4, 5, 6, 7, 8, 9, 10], MINS = [3, 5, 7, 10], STRIKES = [2, 3], TURNS = [1, 2];
 
 /* ===== GENERATION & RULES (pure: no screen, no network) ===== */
 const WCOL = ['red', 'blue', 'yellow', 'black', 'white'];
@@ -654,11 +674,20 @@ const IND = ['FRK', 'CAR', 'SND', 'CLR', 'NSA', 'TRN'];
 const SCOL = ['red', 'blue', 'green', 'yellow'];
 const SYMS = ['★', '☆', '♠', '♣', '♥', '♦', '☀', '☾', '♫', '✂', '✈', '☎', '⚑', '✿', '☂', '⚓'];
 const WORDS = ['ABOUT', 'AFTER', 'AGAIN', 'BELOW', 'COULD', 'EVERY', 'FIRST', 'FOUND', 'GREAT', 'HOUSE', 'LARGE', 'LEARN', 'NEVER', 'OTHER', 'PLACE', 'PLANT', 'POINT', 'RIGHT', 'SMALL', 'SOUND', 'STILL', 'STUDY', 'THEIR', 'WATER', 'WORLD', 'WRITE'];
-const MODTYPES = ['wires', 'button', 'keypad', 'simon', 'pass', 'morse', 'maze'];
+const MODTYPES = ['wires', 'button', 'keypad', 'simon', 'pass', 'morse', 'maze', 'cwires', 'wof', 'mem'];
 const PAGES = MODTYPES;
 const MORSE = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..' };
 const MWORDS = ['SHELL', 'HALLS', 'SLICK', 'TRICK', 'BOXES', 'LEAKS', 'STROBE', 'BISTRO', 'FLICK', 'BOMBS', 'BREAK', 'BRICK', 'STEAK', 'STING', 'VECTOR', 'BEATS', 'CLOCK', 'FUSES', 'SPARK', 'RADIO', 'TIMER', 'LASER'];
 const DIRS = { u: [-6, 1], r: [1, 2], d: [6, 4], l: [-1, 8] };   /* maze cell = row*6 + col; open bits N=1 E=2 S=4 W=8 */
+/* complicated wires: a wire is white, red, blue or striped red+blue; a light above it may be on; a star below it may be printed.
+   Each of the 16 combinations gets a letter: C cut, D don't, S cut if the serial ends even, B cut if 2+ batteries, I cut if any indicator is lit */
+const CW_COLS = ['white', 'red', 'blue', 'both'];
+const CW_LETTERS = ['C', 'D', 'S', 'B', 'I'];
+const cwKey = w => (w.c === 'red' || w.c === 'both' ? 1 : 0) + '' + (w.c === 'blue' || w.c === 'both' ? 1 : 0) + (w.star ? 1 : 0) + (w.led ? 1 : 0);
+/* Who's on First: the display word says which button to read; that button's word has a list; press the first word in it that is on a button */
+const WOF_LABELS = ['YES', 'NO', 'WAIT', 'READ', 'RED', 'REED', 'YOU', 'YOUR', "YOU'RE", 'UR', 'THERE', 'THEIR'];
+const WOF_DISP = ['YES', 'FIRST', 'DISPLAY', 'OKAY', 'SAYS', 'NOTHING', '', 'BLANK', 'LEAD', "THEY'RE", 'C', 'CEE', 'HOLD ON', 'SEE'];
+const WOF_POS = ['Top left', 'Top right', 'Middle left', 'Middle right', 'Bottom left', 'Bottom right'];
 const HEX = { red: '#E5372B', blue: '#2F6FE4', yellow: '#F2C230', black: '#1D1D1D', white: '#F2F2F2', green: '#2FBF5B' };
 
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -756,6 +785,48 @@ function mazeDist(open, a, b) {
   }
   return d[b];
 }
+/* Complicated wires: a letter for each combination, with at least two "cut" and two "don't cut" */
+function genCwRules(r) {
+  const table = {};
+  let keys = [];
+  for (let k = 0; k < 16; k++) keys.push(k.toString(2).padStart(4, '0'));
+  keys.forEach(k => { table[k] = pick(r, CW_LETTERS); });
+  keys = sh(r, keys);
+  table[keys[0]] = 'C'; table[keys[1]] = 'C'; table[keys[2]] = 'D'; table[keys[3]] = 'D';
+  return { table };
+}
+function cwShouldCut(letter, bomb) {
+  if (letter === 'C') return true;
+  if (letter === 'S') return +bomb.serial[5] % 2 === 0;
+  if (letter === 'B') return bomb.bat >= 2;
+  if (letter === 'I') return bomb.inds.some(i => i.lit);
+  return false;
+}
+/* Who's on First: where to look for each display word, and a list of words for each button word */
+function genWofRules(r) {
+  const disp = {}, lists = {};
+  WOF_DISP.forEach(d => { disp[d] = ri(r, 6); });
+  WOF_LABELS.forEach(l => { lists[l] = sh(r, WOF_LABELS); });
+  return { disp, lists };
+}
+function wofAnswer(R, s) {
+  const lab = s.labels[R.disp[s.d]];
+  return s.labels.indexOf(R.lists[lab].find(w => s.labels.includes(w)));
+}
+/* Memory: for each of 5 stages and each display number 1–4, one instruction. Later stages may point back at earlier ones */
+function genMemRules(r) {
+  return { ins: [0, 1, 2, 3, 4].map(st => [0, 1, 2, 3].map(() => {
+    const k = st === 0 ? pick(r, ['pos', 'lab']) : pick(r, ['pos', 'lab', 'spos', 'slab', 'spos', 'slab']);
+    return k === 'pos' || k === 'lab' ? { k, n: 1 + ri(r, 4) } : { k, s: ri(r, st) };
+  })) };
+}
+function memAnswer(R, m) {
+  const s = m.att[m.a % m.att.length][m.st], q = R.ins[m.st][s.d - 1];
+  if (q.k === 'pos') return q.n - 1;
+  if (q.k === 'lab') return s.labels.indexOf(q.n);
+  if (q.k === 'spos') return m.hist[q.s].pos;
+  return s.labels.indexOf(m.hist[q.s].lab);
+}
 
 /* ---- one bomb ---- */
 function genBomb(r, rules, opts) {
@@ -765,10 +836,33 @@ function genBomb(r, rules, opts) {
   const bat = ri(r, 5);
   const inds = sh(r, IND).slice(0, 3).map(n => ({ n, lit: r() < 0.55 }));
   const types = sh(r, MODTYPES).slice(0, opts.mods);
-  const modules = types.map(t => genModule(r, t, rules, opts));
+  const modules = types.map(t => genModule(r, t, rules, opts, { serial, bat, inds }));
   return { serial, bat, inds, modules };
 }
-function genModule(r, t, rules, opts) {
+function genModule(r, t, rules, opts, bomb) {
+  if (t === 'cwires') {
+    let w = [];
+    for (let tries = 0; tries < 80; tries++) {
+      const n = pick(r, [3, 4, 4, 5, 5, 6]);
+      w = []; for (let i = 0; i < n; i++) w.push({ c: pick(r, CW_COLS), star: r() < 0.4, led: r() < 0.4 });
+      if (w.some(x => cwShouldCut(rules.cwires.table[cwKey(x)], bomb))) break;   /* there must be something to cut */
+    }
+    if (!w.some(x => cwShouldCut(rules.cwires.table[cwKey(x)], bomb))) {
+      const k = Object.keys(rules.cwires.table).find(key => rules.cwires.table[key] === 'C');
+      w[0] = { c: k[0] === '1' && k[1] === '1' ? 'both' : k[0] === '1' ? 'red' : k[1] === '1' ? 'blue' : 'white', star: k[2] === '1', led: k[3] === '1' };
+    }
+    return { t, w, cut: w.map(() => false), done: false };
+  }
+  if (t === 'wof') {
+    const sets = [];
+    for (let i = 0; i < 10; i++) sets.push({ d: pick(r, WOF_DISP), labels: sh(r, WOF_LABELS).slice(0, 6) });
+    return { t, sets, k: 0, p: 0, done: false };
+  }
+  if (t === 'mem') {
+    const att = [];
+    for (let i = 0; i < 8; i++) att.push([0, 1, 2, 3, 4].map(() => ({ d: 1 + ri(r, 4), labels: sh(r, [1, 2, 3, 4]) })));
+    return { t, att, a: 0, st: 0, hist: [], done: false };
+  }
   if (t === 'morse') return { t, word: pick(r, rules.morse.items).w, done: false };
   if (t === 'maze') {
     const mz = ri(r, rules.maze.mazes.length), open = rules.maze.mazes[mz].open;
@@ -807,7 +901,7 @@ function genModule(r, t, rules, opts) {
 }
 function makeRound(seed, opts) {
   const r = rng(seed);
-  const rules = { wires: genWiresRules(r), button: genButtonRules(r), keypad: genKeypadRules(r), simon: genSimonRules(r), pass: genPassRules(), morse: genMorseRules(r), maze: genMazeRules(r) };
+  const rules = { wires: genWiresRules(r), button: genButtonRules(r), keypad: genKeypadRules(r), simon: genSimonRules(r), pass: genPassRules(), morse: genMorseRules(r), maze: genMazeRules(r), cwires: genCwRules(r), wof: genWofRules(r), mem: genMemRules(r) };
   return { rules, bomb: genBomb(r, rules, opts) };
 }
 
@@ -891,12 +985,45 @@ function applyAction(bomb, rules, strikes, mi, a) {
     if (m.pos === m.goal) m.done = true;
     return 'ok';
   }
+  if (m.t === 'cwires') {
+    const w = a.w | 0;
+    if (a.a !== 'cut' || w < 0 || w >= m.w.length || m.cut[w]) return 'noop';
+    m.cut[w] = true;
+    const must = x => cwShouldCut(rules.cwires.table[cwKey(x)], bomb);
+    if (!must(m.w[w])) return 'strike';
+    if (m.w.every((x, i) => !must(x) || m.cut[i])) m.done = true;   /* done once every wire that should be cut is cut */
+    return 'ok';
+  }
+  if (m.t === 'wof') {
+    const b = a.b | 0;
+    if (a.a !== 'press' || b < 0 || b > 5) return 'noop';
+    const ok = b === wofAnswer(rules.wof, m.sets[m.k % m.sets.length]);
+    m.k++;   /* right or wrong, the words change */
+    if (!ok) return 'strike';
+    m.p++;
+    if (m.p >= 3) m.done = true;
+    return 'ok';
+  }
+  if (m.t === 'mem') {
+    const b = a.b | 0;
+    if (a.a !== 'press' || b < 0 || b > 3) return 'noop';
+    const s = m.att[m.a % m.att.length][m.st];
+    if (b !== memAnswer(rules.mem, m)) { m.a++; m.st = 0; m.hist = []; return 'strike'; }   /* a mistake starts it over with new numbers */
+    m.hist.push({ pos: b, lab: s.labels[b] });
+    m.st++;
+    if (m.st >= 5) m.done = true;
+    return 'ok';
+  }
   return 'noop';
 }
 /* what the Defuser's screen is allowed to know about a module */
 function publicModule(m, rules) {
   if (m.t === 'morse') return { t: m.t, sig: m.word.split('').map(ch => MORSE[ch]).join(' '), freqs: rules.morse.freqs, done: m.done };
-  if (m.t === 'maze') return { t: m.t, marks: rules.maze.mazes[m.mz].marks, pos: m.pos, goal: m.goal, done: m.done };  if (m.t === 'wires') return { t: m.t, w: m.w, cut: m.cut, done: m.done };
+  if (m.t === 'maze') return { t: m.t, marks: rules.maze.mazes[m.mz].marks, pos: m.pos, goal: m.goal, done: m.done };
+  if (m.t === 'cwires') return { t: m.t, w: m.w, cut: m.cut, done: m.done };
+  if (m.t === 'wof') { const s = m.sets[m.k % m.sets.length]; return { t: m.t, d: s.d, labels: s.labels, p: m.p, done: m.done }; }
+  if (m.t === 'mem') { const s = m.att[m.a % m.att.length][Math.min(m.st, 4)]; return { t: m.t, d: s.d, labels: s.labels, st: m.st, done: m.done }; }
+  if (m.t === 'wires') return { t: m.t, w: m.w, cut: m.cut, done: m.done };
   if (m.t === 'button') return { t: m.t, col: m.col, label: m.label, strip: m.strip, done: m.done };
   if (m.t === 'keypad') return { t: m.t, syms: m.syms, pressed: m.pressed, p: m.p, done: m.done };
   if (m.t === 'simon') return { t: m.t, seq: m.seq, p: m.p, done: m.done };
@@ -923,9 +1050,14 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const rid = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+/* difficulty presets fill in modules, minutes and strikes; changing any of those by hand makes it "custom" */
+const PRESETS = { easy: { mods: 3, mins: 5, strikes: 3 }, normal: { mods: 4, mins: 5, strikes: 3 }, hard: { mods: 6, mins: 7, strikes: 3 }, expert: { mods: 9, mins: 10, strikes: 2 } };
 function fixOpts(o) {
   o = o || {};
-  return { mods: MODS.includes(+o.mods) ? +o.mods : 3, mins: MINS.includes(+o.mins) ? +o.mins : 5, strikes: STRIKES.includes(+o.strikes) ? +o.strikes : 3, turns: TURNS.includes(+o.turns) ? +o.turns : 1, manual: o.manual === 'full' ? 'full' : 'split' };
+  const diff = PRESETS[o.diff] || o.diff === 'custom' ? o.diff : o.mods ? 'custom' : 'normal';
+  const p = PRESETS[diff] || {};
+  return { diff, mods: p.mods || (MODS.includes(+o.mods) ? +o.mods : 4), mins: p.mins || (MINS.includes(+o.mins) ? +o.mins : 5), strikes: p.strikes || (STRIKES.includes(+o.strikes) ? +o.strikes : 3),
+    turns: TURNS.includes(+o.turns) ? +o.turns : 1, manual: o.manual === 'full' ? 'full' : 'split' };
 }
 
 /* Arabic: English text is the key. Anything missing simply shows in English. */
@@ -1040,7 +1172,59 @@ const AR = {
   "Words": "الكلمات", "Word": "الكلمة", "Frequency": "التردد",
   "Looks like: a 6×6 grid of dots with two green circles, a white light and a red triangle.": "شكلها: شبكة نقاط 6×6 فيها دائرتان خضراوان وضوء أبيض ومثلث أحمر.",
   "Ask where the two green circles are (column, row) to find the right maze below. Then guide the white light to the red triangle one step at a time. The walls are only in this manual: walking into one is a strike.": "اسأل عن مكان الدائرتين الخضراوين (العمود، الصف) لتجد المتاهة الصحيحة أدناه. ثم وجّه الضوء الأبيض إلى المثلث الأحمر خطوة بخطوة. الجدران موجودة في هذا الدليل فقط: الاصطدام بأحدها يُحتسب خطأ.",
-  "Wires, a big button, a symbol keypad, colour pads, a letter lock, Morse code and a maze. Defuse every one before the clock runs out.": "أسلاك، وزر كبير، ولوحة رموز، وأزرار ملونة، وقفل حروف، وشيفرة مورس، ومتاهة. فكّكوها كلها قبل أن ينتهي الوقت.",
+  "Ten kinds: wires, a big button, a symbol keypad, colour pads, a letter lock, Morse code, a maze, complicated wires, Who is on First and memory. Defuse every one before the clock runs out. Big bombs have modules on the back too.": "عشرة أنواع: أسلاك، وزر كبير، ولوحة رموز، وأزرار ملونة، وقفل حروف، وشيفرة مورس، ومتاهة، وأسلاك معقدة، و«من الأول؟»، والذاكرة. فكّكوها كلها قبل أن ينتهي الوقت. القنابل الكبيرة فيها وحدات في الخلف أيضاً.",
+  "red and blue": "أحمر وأزرق",
+  "light on": "الضوء مضاء",
+  "star": "نجمة",
+  "Each wire has a light on its left and maybe a star on its right. Tap a wire, then cut it.": "لكل سلك ضوء على يساره وربما نجمة على يمينه. المس سلكاً ثم اقطعه.",
+  "Read out the word on the screen exactly (spell it if it helps). Three right in a row defuses it.": "اقرأ الكلمة على الشاشة كما هي بالضبط (تهجَّها إن لزم). ثلاث إجابات صحيحة متتالية تفكّكها.",
+  "Five stages. Tell the Experts the big number and the buttons from left to right. A mistake starts it over.": "خمس مراحل. أخبر الخبراء بالرقم الكبير وبالأزرار من اليسار إلى اليمين. الخطأ يعيدها من البداية.",
+  "Flip": "اقلبها",
+  "This bomb has modules on the back too: flip it over.": "لهذه القنبلة وحدات في الخلف أيضاً: اقلبها.",
+  "Difficulty": "الصعوبة",
+  "Easy: 3 modules, 5 minutes": "سهل: 3 وحدات، 5 دقائق",
+  "Normal: 4 modules, 5 minutes": "عادي: 4 وحدات، 5 دقائق",
+  "Hard: 6 modules, 7 minutes": "صعب: 6 وحدات، 7 دقائق",
+  "Expert: 9 modules, 10 minutes, 2 strikes": "محترف: 9 وحدات، 10 دقائق، خطآن",
+  "Custom": "مخصص",
+  "10 minutes": "10 دقائق",
+  "Complicated wires": "الأسلاك المعقدة",
+  "Who's on First": "من الأول؟",
+  "Memory": "الذاكرة",
+  "Looks like: a few wires, each with a small light on the left and sometimes a star on the right.": "شكلها: بضعة أسلاك، لكل سلك ضوء صغير على اليسار وأحياناً نجمة على اليمين.",
+  "Go through the wires one by one. For each wire, find the row that matches it and follow the letter. A striped red and blue wire counts as both red and blue. The module is done when every wire that should be cut is cut; cutting a wrong one is a strike.": "مرّوا على الأسلاك واحداً واحداً. لكل سلك ابحثوا عن الصف المطابق واتبعوا الحرف. السلك المخطط بالأحمر والأزرق يُعدّ أحمر وأزرق معاً. تكتمل الوحدة عندما تُقطع كل الأسلاك التي يجب قطعها؛ وقطع سلك خاطئ يُحتسب خطأ.",
+  "Red": "أحمر",
+  "Blue": "أزرق",
+  "Star": "نجمة",
+  "Light on": "ضوء مضاء",
+  "Do": "الإجراء",
+  "cut the wire": "اقطع السلك",
+  "do not cut": "لا تقطع",
+  "cut if the last digit of the serial number is even": "اقطع إذا كان آخر رقم في الرقم التسلسلي زوجياً",
+  "cut if there are two or more batteries": "اقطع إذا كانت هناك بطاريتان أو أكثر",
+  "cut if at least one indicator is lit": "اقطع إذا كان هناك مؤشر واحد مضاء على الأقل",
+  "Looks like: a screen with a word on it and six buttons with words underneath.": "شكلها: شاشة عليها كلمة، وتحتها ستة أزرار عليها كلمات.",
+  "Step 1: find the word on the screen below. It tells you which button to read.": "الخطوة 1: ابحث عن الكلمة التي على الشاشة أدناه. ستخبرك أي زر تقرأ.",
+  "(empty screen)": "(شاشة فارغة)",
+  "Screen says": "على الشاشة",
+  "Read the button": "اقرأ الزر",
+  "Top left": "أعلى اليسار",
+  "Top right": "أعلى اليمين",
+  "Middle left": "الوسط من اليسار",
+  "Middle right": "الوسط من اليمين",
+  "Bottom left": "أسفل اليسار",
+  "Bottom right": "أسفل اليمين",
+  "Step 2: find that button's word below. Press the first word in its list that is on one of the six buttons.": "الخطوة 2: ابحث عن كلمة ذلك الزر أدناه. اضغط أول كلمة في قائمتها موجودة على أحد الأزرار الستة.",
+  "Do this three times. After every press, right or wrong, the words change. A wrong press is a strike.": "كرّر ذلك ثلاث مرات. بعد كل ضغطة، صحيحة أو خاطئة، تتغيّر الكلمات. الضغطة الخاطئة تُحتسب خطأ.",
+  "press the button in position {0}": "اضغط الزر في الموضع {0}",
+  "press the button labelled {0}": "اضغط الزر المكتوب عليه {0}",
+  "press the button in the same position as in stage {0}": "اضغط الزر في نفس موضع المرحلة {0}",
+  "press the button with the same label as in stage {0}": "اضغط الزر الذي يحمل نفس رقم المرحلة {0}",
+  "Stage {0}": "المرحلة {0}",
+  "Screen shows {0}": "الشاشة تُظهر {0}",
+  "Looks like: a big number on a screen, four numbered buttons below it, and five stage lights.": "شكلها: رقم كبير على شاشة، وتحتها أربعة أزرار مرقّمة، وخمسة أضواء للمراحل.",
+  "Positions are counted 1 to 4 from the left. Keep a note of which position and which label was pressed in each stage: later stages need them. A wrong press is a strike and starts it over from stage 1.": "تُعدّ المواضع من 1 إلى 4 من اليسار. سجّلوا الموضع والرقم اللذين ضُغطا في كل مرحلة: المراحل اللاحقة تحتاجهما. الضغطة الخاطئة تُحتسب خطأ وتعيد الوحدة من المرحلة 1.",
+  "Big bombs have more modules on the back: the Defuser has to flip the bomb over.": "القنابل الكبيرة فيها وحدات إضافية في الخلف: على المُفكِّك أن يقلبها.",
   "Manual": "الدليل", "Split between Experts": "مقسوم بين الخبراء", "Every Expert sees it all": "كل خبير يرى الدليل كاملاً",
   "{0} is the Defuser. You have the whole manual below. Look it over now.": "{0} هو المُفكِّك. معك الدليل كاملاً أدناه. اطّلع عليه الآن.",
   "For an easier game the host can set Manual to \"Every Expert sees it all\".": "للعبة أسهل يمكن للمضيف ضبط «الدليل» على «كل خبير يرى الدليل كاملاً».",
@@ -1580,7 +1764,7 @@ function leave(msg) {
 
 /* ================= the manual ================= */
 const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'];
-const PNAME = { wires: 'Wires', button: 'Big button', keypad: 'Symbol keypad', simon: 'Colour pads', pass: 'Letter lock', morse: 'Morse code', maze: 'Maze' };
+const PNAME = { wires: 'Wires', button: 'Big button', keypad: 'Symbol keypad', simon: 'Colour pads', pass: 'Letter lock', morse: 'Morse code', maze: 'Maze', cwires: 'Complicated wires', wof: "Who's on First", mem: 'Memory' };
 const chip = c => `<span class="sw" style="--c:${HEX[c]}"></span>${esc(tr(c))}`;
 const kw = t => `<span class="kw">${esc(tr(t))}</span>`;
 const ordw = (p, n) => tr(p === n - 1 ? 'last' : ORD[p]);
@@ -1631,7 +1815,7 @@ function pagePass(R) {
 }
 function pageBasics() {
   return `<p>${tr('The Defuser reads these from the bomb: the serial number (6 characters), the number of batteries, and the indicators (each one is lit or unlit).')}</p>
-    <ul><li>${tr('Vowels are A, E, I, O and U.')}</li><li>${tr('Odd digits are 1, 3, 5, 7 and 9.')}</li><li>${tr('After every strike the clock runs faster.')}</li><li>${tr('Talk, never show. The Defuser must not look at the Experts\' screens, and Experts must not look at the bomb.')}</li></ul>`;
+    <ul><li>${tr('Vowels are A, E, I, O and U.')}</li><li>${tr('Odd digits are 1, 3, 5, 7 and 9.')}</li><li>${tr('After every strike the clock runs faster.')}</li><li>${tr('Big bombs have more modules on the back: the Defuser has to flip the bomb over.')}</li><li>${tr('Talk, never show. The Defuser must not look at the Experts\' screens, and Experts must not look at the bomb.')}</li></ul>`;
 }
 function pageMorse(R) {
   const abc = Object.keys(MORSE).map(ch => `<div><b>${ch}</b> <span>${MORSE[ch].replace(/\./g, '•').replace(/-/g, '—')}</span></div>`).join('');
@@ -1660,7 +1844,31 @@ function pageMaze(R) {
     <p>${tr('Ask where the two green circles are (column, row) to find the right maze below. Then guide the white light to the red triangle one step at a time. The walls are only in this manual: walking into one is a strike.')}</p>
     <div class="mazes">${R.mazes.map(mazeSVG).join('')}</div>`;
 }
-const PAGEFN = { wires: pageWires, button: pageButton, keypad: pageKeypad, simon: pageSimon, pass: pagePass, morse: pageMorse, maze: pageMaze };
+function pageCwires(R) {
+  const yes = '✓', no = '–';
+  const rows = Object.keys(R.table).sort().map(k => `<tr><td>${k[0] === '1' ? yes : no}</td><td>${k[1] === '1' ? yes : no}</td><td>${k[2] === '1' ? '★' : no}</td><td>${k[3] === '1' ? yes : no}</td><td><b>${R.table[k]}</b></td></tr>`).join('');
+  return `<p class="look">${tr('Looks like: a few wires, each with a small light on the left and sometimes a star on the right.')}</p>
+    <p>${tr('Go through the wires one by one. For each wire, find the row that matches it and follow the letter. A striped red and blue wire counts as both red and blue. The module is done when every wire that should be cut is cut; cutting a wrong one is a strike.')}</p>
+    <table><tr><th>${tr('Red')}</th><th>${tr('Blue')}</th><th>${tr('Star')}</th><th>${tr('Light on')}</th><th>${tr('Do')}</th></tr>${rows}</table>
+    <ul><li><b>C</b>: ${tr('cut the wire')}</li><li><b>D</b>: ${tr('do not cut')}</li><li><b>S</b>: ${tr('cut if the last digit of the serial number is even')}</li><li><b>B</b>: ${tr('cut if there are two or more batteries')}</li><li><b>I</b>: ${tr('cut if at least one indicator is lit')}</li></ul>`;
+}
+function pageWof(R) {
+  const step1 = WOF_DISP.map(d => `<tr><td>${d ? esc(d) : `<i>${tr('(empty screen)')}</i>`}</td><td>${tr(WOF_POS[R.disp[d]])}</td></tr>`).join('');
+  const step2 = WOF_LABELS.map(l => `<li><b>${esc(l)}</b>: ${R.lists[l].map(esc).join(', ')}</li>`).join('');
+  return `<p class="look">${tr('Looks like: a screen with a word on it and six buttons with words underneath.')}</p>
+    <p>${tr('Step 1: find the word on the screen below. It tells you which button to read.')}</p>
+    <table><tr><th>${tr('Screen says')}</th><th>${tr('Read the button')}</th></tr>${step1}</table>
+    <p>${tr('Step 2: find that button\'s word below. Press the first word in its list that is on one of the six buttons.')}</p>
+    <ul class="wofl">${step2}</ul>
+    <p>${tr('Do this three times. After every press, right or wrong, the words change. A wrong press is a strike.')}</p>`;
+}
+function pageMem(R) {
+  const say = q => q.k === 'pos' ? tr('press the button in position {0}', q.n) : q.k === 'lab' ? tr('press the button labelled {0}', q.n) : q.k === 'spos' ? tr('press the button in the same position as in stage {0}', q.s + 1) : tr('press the button with the same label as in stage {0}', q.s + 1);
+  const stages = R.ins.map((st, i) => `<h4>${tr('Stage {0}', i + 1)}</h4><ul>${st.map((q, d) => `<li>${tr('Screen shows {0}', d + 1)}: ${say(q)}</li>`).join('')}</ul>`).join('');
+  return `<p class="look">${tr('Looks like: a big number on a screen, four numbered buttons below it, and five stage lights.')}</p>
+    <p>${tr('Positions are counted 1 to 4 from the left. Keep a note of which position and which label was pressed in each stage: later stages need them. A wrong press is a strike and starts it over from stage 1.')}</p>${stages}`;
+}
+const PAGEFN = { wires: pageWires, button: pageButton, keypad: pageKeypad, simon: pageSimon, pass: pagePass, morse: pageMorse, maze: pageMaze, cwires: pageCwires, wof: pageWof, mem: pageMem };
 
 /* ================= rendering ================= */
 function isHostRole() { return role === 'host'; }
@@ -1709,8 +1917,8 @@ function renderLobby() {
     const rm = host && p.id !== V.hostId ? `<button class="x" type="button" data-remove="${esc(p.id)}" aria-label="${esc(tr('Remove'))} ${esc(p.name)}">${tr('Remove')}</button>` : '';
     return `<li><span class="dot ${dot}" aria-hidden="true"></span><span class="nm">${esc(p.name)}${p.id === me ? ' ' + tr('(you)') : ''}</span><span class="note">${tag}</span>${rm}</li>`;
   }).join('') + (V.waiting.length ? `<li><span class="nm note">${tr('Waiting')}: ${esc(V.waiting.join(', '))}</span></li>` : '');
-  $('lMods').value = String(V.opts.mods); $('lMins').value = String(V.opts.mins); $('lStr').value = String(V.opts.strikes); $('lTurns').value = String(V.opts.turns); $('lManual').value = V.opts.manual || 'split';
-  ['lMods', 'lMins', 'lStr', 'lTurns', 'lManual'].forEach(id => { $(id).disabled = !host; });
+  $('lDiff').value = V.opts.diff || 'custom'; $('lMods').value = String(V.opts.mods); $('lMins').value = String(V.opts.mins); $('lStr').value = String(V.opts.strikes); $('lTurns').value = String(V.opts.turns); $('lManual').value = V.opts.manual || 'split';
+  ['lDiff', 'lMods', 'lMins', 'lStr', 'lTurns', 'lManual'].forEach(id => { $(id).disabled = !host; });
   $('lHost').hidden = !host;
   $('lStart').disabled = n < MIN_PLAYERS;
   $('lNote').textContent = host
@@ -1797,7 +2005,7 @@ function manualHTML() {
 }
 
 /* ---- the bomb (Defuser) ---- */
-const LET = 'ABCDE';
+const LET = 'ABCDEFGHIJK';
 const DEF_RX = -14, DEF_RY = -20;   /* the resting view: a little from above and from the right */
 function modHTML(m, mi, thumb) {
   const head = `<div class="mh"><b>${LET[mi]}</b>${m.done ? `<span class="ok">✓ ${tr('Defused')}</span>` : ''}</div>`;
@@ -1834,6 +2042,21 @@ function modHTML(m, mi, thumb) {
     const b = d => `<button type="button" class="ghost" data-act="mv" data-m="${mi}" data-d="${d}" aria-label="${esc(tr({ u: 'Up', d: 'Down', l: 'Left', r: 'Right' }[d]))}">${{ u: '▲', d: '▼', l: '◀', r: '▶' }[d]}</button>`;
     body = `<div class="mazewrap"><div class="mgrid" role="img" aria-label="${esc(tr('Maze'))}">${cells}</div><div class="mpad"><span></span>${b('u')}<span></span>${b('l')}<span></span>${b('r')}<span></span>${b('d')}<span></span></div></div>
       <p class="mnote">${tr('Columns 1–6 from the left, rows 1–6 from the top. Walking into a wall is a strike.')}</p>`;
+  } else if (m.t === 'cwires') {
+    const sel = thumb ? null : loc.sel[mi];
+    const bg = c => c === 'both' ? `repeating-linear-gradient(90deg, ${HEX.red} 0 14px, ${HEX.blue} 14px 28px)` : HEX[c];
+    const cname = c => c === 'both' ? tr('red and blue') : tr(c);
+    body = `<div class="wires cw">${m.w.map((x, i) => `<div class="cwrow"><i class="cled${x.led ? ' on' : ''}"></i><button type="button" class="wire${m.cut[i] ? ' cut' : ''}${sel === i ? ' sel' : ''}" data-act="cwsel" data-m="${mi}" data-i="${i}" style="--wc:${bg(x.c)}" aria-label="${esc(tr('Wire {0}', i + 1))}: ${esc(cname(x.c))}${x.led ? ', ' + esc(tr('light on')) : ''}${x.star ? ', ' + esc(tr('star')) : ''}"${m.cut[i] ? ' disabled' : ''}><span class="wl"></span><span class="wn">${esc(cname(x.c))}</span></button><span class="cstar">${x.star ? '★' : ''}</span></div>`).join('')}</div>
+      <p class="mnote">${tr('Each wire has a light on its left and maybe a star on its right. Tap a wire, then cut it.')}</p>
+      ${sel != null ? `<button class="btn primary" type="button" data-act="cwcut" data-m="${mi}">✂ ${tr('Cut wire {0}', sel + 1)}</button>` : ''}`;
+  } else if (m.t === 'wof') {
+    body = `<div class="wof"><div class="wscreen">${m.d ? esc(m.d) : '&nbsp;'}</div><div class="wbtns">${m.labels.map((l, i) => `<button type="button" class="wbtn" data-act="wof" data-m="${mi}" data-b="${i}">${esc(l)}</button>`).join('')}</div>
+      <div class="pips">${[0, 1, 2].map(i => `<i class="${i < m.p ? 'on' : ''}"></i>`).join('')}</div></div>
+      <p class="mnote">${tr('Read out the word on the screen exactly (spell it if it helps). Three right in a row defuses it.')}</p>`;
+  } else if (m.t === 'mem') {
+    body = `<div class="memm"><div class="memd">${m.d}</div><div class="memb">${m.labels.map((l, i) => `<button type="button" class="wbtn" data-act="mem" data-m="${mi}" data-b="${i}">${l}</button>`).join('')}</div>
+      <div class="pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < m.st ? 'on' : ''}"></i>`).join('')}</div></div>
+      <p class="mnote">${tr('Five stages. Tell the Experts the big number and the buttons from left to right. A mistake starts it over.')}</p>`;
   } else {
     const cur = loc.pass[mi] || (loc.pass[mi] = [0, 0, 0, 0, 0]);
     body = `<div class="pcols">${m.cols.map((c, j) => `<div class="pcol"><button type="button" data-act="pup" data-m="${mi}" data-j="${j}" aria-label="${esc(tr('Next letter'))}">▲</button><div class="pl">${c[cur[j]]}</div><button type="button" data-act="pdn" data-m="${mi}" data-j="${j}" aria-label="${esc(tr('Previous letter'))}">▼</button></div>`).join('')}</div>
@@ -1854,17 +2077,20 @@ function bombHTML() {
     return `${bar}<div class="zoom-panel${loc.names ? ' names' : ''}" id="zoomPanel"><div class="zoom-bar"><button class="ghost" type="button" data-act="unzoom">◀ ${tr('Back to the bomb')}</button><span class="zl">${tr('Module {0}', LET[mi])}</span></div>${modHTML(B.modules[mi], mi)}</div>`;
   }
   const slots = [`<div class="slot timer" aria-hidden="true"><div class="mini-lcd">0:00</div><div class="mini-strikes">${Array.from({ length: V.maxStrikes }, (_, i) => `<i class="${i < V.strikes ? 'on' : ''}"></i>`).join('')}</div></div>`];
-  for (let k = 0; k < 5; k++) {
+  const slotFor = k => {
     const m = B.modules[k];
-    if (!m) { slots.push('<div class="slot empty" aria-hidden="true"></div>'); continue; }
-    slots.push(`<div class="slot" role="button" tabindex="0" data-act="zoom" data-m="${k}" aria-label="${esc(tr('Module {0}', LET[k]))}${m.done ? ', ' + esc(tr('Defused')) : ''}"><span class="sl">${LET[k]}</span><i class="led${m.done ? ' on' : ''}"></i><div class="thumb" inert aria-hidden="true"><div class="thumb-in">${modHTML(m, k, true)}</div></div></div>`);
-  }
+    if (!m) return '<div class="slot empty" aria-hidden="true"></div>';
+    return `<div class="slot" role="button" tabindex="0" data-act="zoom" data-m="${k}" aria-label="${esc(tr('Module {0}', LET[k]))}${m.done ? ', ' + esc(tr('Defused')) : ''}"><span class="sl">${LET[k]}</span><i class="led${m.done ? ' on' : ''}"></i><div class="thumb" inert aria-hidden="true"><div class="thumb-in">${modHTML(m, k, true)}</div></div></div>`;
+  };
+  for (let k = 0; k < 5; k++) slots.push(slotFor(k));
+  /* big bombs: modules 6–11 sit on the back of the case */
+  const back = B.modules.length > 5 ? [5, 6, 7, 8, 9, 10].map(slotFor).join('') : '';
   const half = Math.ceil(B.bat / 2);
   const bats = n => n ? Array.from({ length: n }, () => '<span class="battery"></span>').join('') : `<span class="nobat">${tr('No batteries')}</span>`;
   const inds = B.inds.map(i => `<span class="ind${i.lit ? ' lit' : ''}">${i.n}</span>`).join('');
   return `${bar}<div class="stage3d" id="stage3d"><div class="case" id="case" style="--rx:${loc.rx}deg;--ry:${loc.ry}deg">
       <div class="face f-front"><div class="slots${loc.names ? ' names' : ''}">${slots.join('')}</div></div>
-      <div class="face f-back"><div class="stencil">DEFUSE<small>${tr('Handle with care')}</small></div></div>
+      <div class="face f-back">${back ? `<div class="slots${loc.names ? ' names' : ''}">${back}</div>` : `<div class="stencil">DEFUSE<small>${tr('Handle with care')}</small></div>`}</div>
       <div class="face f-top"><div class="sticker"><small>${tr('Serial number')}</small><b>${B.serial}</b></div></div>
       <div class="face f-bottom"><div class="inds">${inds}</div></div>
       <div class="face f-left"><div class="bats">${bats(half)}</div></div>
@@ -1876,7 +2102,9 @@ function bombHTML() {
       <button class="ghost" type="button" data-act="rot" data-d="0">${tr('Front')}</button>
       <button class="ghost" type="button" data-act="rot" data-d="d" aria-label="${esc(tr('Tip it to see the bottom'))}">▼</button>
       <button class="ghost" type="button" data-act="rot" data-d="r" aria-label="${esc(tr('Turn to the right side'))}">▶</button>
+      <button class="ghost" type="button" data-act="rot" data-d="f">${tr('Flip')}</button>
     </div>
+    ${back ? `<p class="mnote center flipnote">${tr('This bomb has modules on the back too: flip it over.')}</p>` : ''}
     <p class="mnote center">${tr('Drag to turn the bomb: serial number on top, batteries on the sides, indicators underneath. Tap a module to work on it.')}</p>`;
 }
 /* the case is sized from the space available: three square slots across, two down */
@@ -1892,7 +2120,7 @@ function sizeBomb() {
 window.addEventListener('resize', sizeBomb);
 function rotate(d) {
   let rx = Math.round(loc.rx / 90) * 90, ry = Math.round(loc.ry / 90) * 90;
-  if (d === 'l') ry += 90; else if (d === 'r') ry -= 90;
+  if (d === 'l') ry += 90; else if (d === 'r') ry -= 90; else if (d === 'f') { ry += 180; rx = 0; }
   else if (d === 'u') rx = Math.max(-90, rx - 90); else if (d === 'd') rx = Math.min(90, rx + 90);
   else { rx = DEF_RX; ry = DEF_RY; }
   loc.rx = rx; loc.ry = ry;
@@ -2045,7 +2273,7 @@ function openRules() {
     <li><b>${tr('Two sides.')}</b> ${tr('One player is the Defuser: they see the bomb but not the manual. Everyone else is an Expert: they hold pages of the manual but cannot see the bomb.')}</li>
     <li><b>${tr('Talk.')}</b> ${tr('The Defuser describes what is on the bomb. The Experts find the matching rule and say what to do. No peeking at each other\'s screens!')}</li>
     <li><b>${tr('Split manual.')}</b> ${tr('The pages are shared out between the Experts, so find out who holds the page you need. The rules change every round, so you cannot learn them by heart.')} ${tr('For an easier game the host can set Manual to "Every Expert sees it all".')}</li>
-    <li><b>${tr('Modules.')}</b> ${tr('Wires, a big button, a symbol keypad, colour pads, a letter lock, Morse code and a maze. Defuse every one before the clock runs out.')}</li>
+    <li><b>${tr('Modules.')}</b> ${tr('Ten kinds: wires, a big button, a symbol keypad, colour pads, a letter lock, Morse code, a maze, complicated wires, Who is on First and memory. Defuse every one before the clock runs out. Big bombs have modules on the back too.')}</li>
     <li><b>${tr('Strikes.')}</b> ${tr('Every mistake is a strike and makes the clock run faster. Too many strikes and the bomb blows.')}</li>
     <li><b>${tr('Rotation.')}</b> ${tr('Each round the next player becomes the Defuser.')}</li>
     <li><b>${tr('Points.')}</b> ${tr('Everyone scores for the team each round: 10 per module, 20 for defusing it, minus 5 per strike. The Defuser also earns up to 20 speed points.')}</li>
@@ -2141,8 +2369,12 @@ function pickLook(k) { window.DF_LOOK(k === 'b' ? 'b' : 'a', !DEMO); applyLang()
 document.querySelectorAll('#home [data-look]').forEach(b => b.addEventListener('click', () => pickLook(b.dataset.look)));
 
 $('lStart').addEventListener('click', () => act('start'));
-function sendSettings() { const o = fixOpts({ mods: $('lMods').value, mins: $('lMins').value, strikes: $('lStr').value, turns: $('lTurns').value, manual: $('lManual').value }); setItem(LS, 'df-opts', o); act('settings', o); }
-['lMods', 'lMins', 'lStr', 'lTurns', 'lManual'].forEach(id => $(id).addEventListener('change', sendSettings));
+function sendSettings(e) {
+  const diff = e && e.target && e.target.id === 'lDiff' ? $('lDiff').value : ['lMods', 'lMins', 'lStr'].includes(e && e.target && e.target.id) ? 'custom' : $('lDiff').value;
+  const o = fixOpts({ diff, mods: $('lMods').value, mins: $('lMins').value, strikes: $('lStr').value, turns: $('lTurns').value, manual: $('lManual').value });
+  setItem(LS, 'df-opts', o); act('settings', o);
+}
+['lDiff', 'lMods', 'lMins', 'lStr', 'lTurns', 'lManual'].forEach(id => $(id).addEventListener('change', sendSettings));
 $('lPlayers').addEventListener('click', e => { const b = e.target.closest('[data-remove]'); if (b) act('remove', { id: b.dataset.remove }); });
 $('lRules').addEventListener('click', openRules);
 $('lLeave').addEventListener('click', openLeave);
@@ -2182,6 +2414,9 @@ $('stage').addEventListener('click', e => {
   else if (a === 'fup' || a === 'fdn') { const n = m.freqs.length; loc.freq[mi] = ((loc.freq[mi] || 0) + (a === 'fup' ? 1 : n - 1)) % n; renderStage(); }
   else if (a === 'tx') act('mod', { i: mi, a: 'tx', f: m.freqs[loc.freq[mi] || 0] });
   else if (a === 'mv') act('mod', { i: mi, a: 'move', d: t.dataset.d });
+  else if (a === 'cwsel') { loc.sel[mi] = +t.dataset.i; renderStage(); }
+  else if (a === 'cwcut') { const w = loc.sel[mi]; loc.sel[mi] = null; if (w != null) act('mod', { i: mi, a: 'cut', w }); renderStage(); }
+  else if (a === 'wof' || a === 'mem') act('mod', { i: mi, a: 'press', b: +t.dataset.b });
   else if (a === 'psub') { const cur = loc.pass[mi] || [0, 0, 0, 0, 0]; act('mod', { i: mi, a: 'submit', word: m.cols.map((c, j) => c[cur[j]]).join('') }); }
 });
 /* the big button: tap or hold, judged when you let go */
@@ -2274,7 +2509,7 @@ function startDemo(kind) {
   if (kind === 'lobby') { changed(); return; }
   S.game = 1; S.order = S.players.map(p => p.id); S.rounds = 4; S.round = 0;
   S.defId = kind === 'exp' ? 'demo0' : me;
-  const g = makeRound(20261128, { mods: 5 });
+  const g = makeRound(20261128, { mods: +((location.search.match(/[?&]mods=([0-9]+)/) || [])[1] || 5) });
   S.rules = g.rules; S.bomb = g.bomb; S.totalMs = 300000;
   if (/[?&]manual=full/.test(location.search)) S.opts.manual = 'full';
   S.pages = S.opts.manual === 'full' ? Object.fromEntries(S.order.filter(id => id !== S.defId).map(id => [id, PAGES.slice()])) : dealPages(rng(7), S.order.filter(id => id !== S.defId));
@@ -2288,10 +2523,11 @@ function startDemo(kind) {
   else if (kind === 'menu') $('btnMenu').click();
   else if (kind === 'exp') { const tb = (location.search.match(/[?&]tab=(\w+)/) || [])[1]; if (tb) { loc.tab = tb; $('stage')._h = ''; renderStage(); } }
   else if (kind === 'zoom') { loc.zoom = +((location.search.match(/[?&]z=(\d)/) || [])[1] || 2); $('stage')._h = ''; renderHud(); renderStage(); }
+  else if (kind === 'back') { loc.rx = -10; loc.ry = 170; $('stage')._h = ''; renderStage(); }
   else if (kind === 'side') { loc.rx = -38; loc.ry = 58; $('stage')._h = ''; renderStage(); }
   else if (kind === 'under') { loc.rx = 52; loc.ry = -24; $('stage')._h = ''; renderStage(); }
 }
-const DEMO = (location.search.match(/[?&]demo=(def|exp|lobby|home|result|boom|over|rules|menu|zoom|side|under)/) || [])[1] || '';
+const DEMO = (location.search.match(/[?&]demo=(def|exp|lobby|home|result|boom|over|rules|menu|zoom|side|under|back)/) || [])[1] || '';
 
 /* ================= boot ================= */
 (function boot() {
