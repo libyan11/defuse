@@ -1,0 +1,2125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1E2316">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Defuse">
+<meta name="description" content="Defuse: a bomb-defusal party game for phones. One player sees the bomb, everyone else holds the manual. Talk fast, cut the right wire. English and Arabic. Free, no sign-up.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2730%27 cy=%2738%27 r=%2720%27 fill=%27%232b2b2b%27 stroke=%27%23FF6A3D%27 stroke-width=%273%27/%3E%3Crect x=%2726%27 y=%2712%27 width=%2712%27 height=%279%27 rx=%272%27 fill=%27%23777%27 transform=%27rotate(35 32 16)%27/%3E%3Ccircle cx=%2755%27 cy=%2711%27 r=%274%27 fill=%27%23FFC857%27/%3E%3C/svg%3E">
+<title>Defuse · Game Night</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>/* looks: players pick A (Bomb desk, default) or B (Army crate) in the game; C, D, E exist for the design lab via ?look=c|d|e.
+   Remembered on this phone; demo links never change the saved look. */(function(){var F={b:'Black+Ops+One',c:'Orbitron:wght@600;800',d:'Bungee'},got={};window.DF_LOOK=function(k,save){k=/^[a-e]$/.test(k||'')?k:'a';if(k==='a')document.documentElement.removeAttribute('data-skin');else document.documentElement.setAttribute('data-skin',k);if(F[k]&&!got[k]){got[k]=1;var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+F[k]+'&display=swap';document.head.appendChild(l);}if(save)try{localStorage.setItem('df-look',JSON.stringify(k))}catch(e){}return k;};var m=location.search.match(/[?&]look=([a-e])/);/* published with Army crate (B) only; other looks are for the design lab, by link */window.DF_LOOK(m?m[1]:'b',false);})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;700;800&family=Manrope:wght@500;600;700;800&family=Share+Tech+Mono&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;700;800&family=Manrope:wght@500;600;700;800&family=Share+Tech+Mono&display=swap"></noscript>
+<script>/* connection tools load in the background, so the page shows at once; room actions wait for NET */window.NET=Promise.all(['vendor/peerjs-1.5.4.min.js','vendor/mqtt-5.10.1.min.js'].map(function(s){return new Promise(function(r){var e=document.createElement('script');e.src=s;e.async=false;e.onload=e.onerror=function(){r()};document.head.appendChild(e)})})).then(function(){window.NET_DONE=1});</script>
+<script>/* Game Night mode: only on night links */if(/[?&]night=/.test(location.search))document.write('<script src="/night.js"><\/script>')</script>
+<style>
+/* Layout: a bomb-squad desk. The Defuser gets the bomb (LCD clock, serial plate, modules); everyone else gets pages of the manual. */
+:root {
+  --bg: #17130F;
+  --bg-2: #0E0B08;
+  --bg-glow: #3A2A1D;
+  --panel: #241D16;
+  --shade: rgba(0, 0, 0, .28);
+  --ink: #F6EFE6;
+  --muted: #BDAF9E;
+  --line: rgba(246, 239, 230, .15);
+  --accent: #FF6A3D;
+  --accent-soft: rgba(255, 106, 61, .3);
+  --on-accent: #2A0E04;
+  --mint: #79E08A;
+  --pink: #FF4F6D;
+  --danger: #FF8F9E;
+  --shadow: rgba(0, 0, 0, .55);
+  --backdrop: rgba(8, 5, 3, .8);
+  --f-display: 'Rubik', 'Trebuchet MS', system-ui, sans-serif;
+  --f-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-mono: 'Share Tech Mono', ui-monospace, Consolas, 'Courier New', monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image: radial-gradient(ellipse at 50% 30%, var(--bg-glow), var(--bg) 60%, var(--bg-2));
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 15px;
+  line-height: 1.4;
+  padding-left: max(14px, env(safe-area-inset-left, 0px));
+  padding-right: max(14px, env(safe-area-inset-right, 0px));
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--f-display); margin: 0; line-height: 1.1; font-weight: 800; text-wrap: balance; }
+
+.screen { min-height: 100%; display: grid; place-items: center; padding-block: max(20px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-bottom, 0px)); }
+.panel { width: min(100%, 460px); display: flex; flex-direction: column; gap: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 24px 20px; box-shadow: 0 20px 50px var(--shadow); }
+.logo { font-size: 34px; display: flex; align-items: center; gap: 12px; }
+.logo svg { width: 42px; height: 42px; flex: none; }
+.tagline { margin: 6px 0 0; color: var(--muted); }
+.block { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.block h3 { font-size: 17px; font-weight: 700; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row > * { min-width: 0; }
+.grow { flex: 1; }
+.input { font: inherit; font-size: 16px; min-height: 46px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-2); color: var(--ink); width: 100%; }
+.code-input { text-transform: uppercase; letter-spacing: .3em; font-weight: 800; }
+.msg { min-height: 20px; font-weight: 700; font-size: 13.5px; color: var(--muted); }
+.msg.err { color: var(--danger); }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+.eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.room-code { font-family: var(--f-display); font-weight: 800; font-size: 48px; letter-spacing: .16em; color: var(--accent); line-height: 1; }
+.share { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.share code { background: var(--bg-2); border: 1px solid var(--line); padding: 6px 9px; border-radius: 8px; word-break: break-all; flex: 1; min-width: 0; font-family: var(--f-body); }
+.plist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.plist li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: var(--shade); border: 1px solid var(--line); }
+.plist .nm { font-weight: 800; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--mint); flex: none; }
+.dot.off { background: var(--danger); }
+.dot.cpu { background: var(--muted); }
+.x { border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 6px 12px; min-height: 36px; font-size: 13px; font-weight: 700; }
+.set-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.set-row label { flex: 1; min-width: 140px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.set-row select { min-height: 42px; padding: 6px 10px; }
+.btn { border-radius: 12px; padding: 12px 14px; font-weight: 800; font-size: 15px; border: 1px solid var(--line); background: var(--shade); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary:not(:disabled):hover { filter: brightness(.93); }
+.ghost { background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; min-height: 38px; font-size: 13px; font-weight: 700; color: var(--ink); }
+@media (hover: hover) { .ghost:hover { border-color: var(--accent); } }
+
+/* Game */
+#app { height: 100%; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; padding-block: max(8px, env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-bottom, 0px)); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand h1 { font-size: 21px; }
+.brand p { margin: 1px 0 0; font-size: 11px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; font-weight: 700; }
+.net { color: var(--mint); }
+.net.warn { color: var(--accent); }
+.top-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+#btnMenu { display: none; }
+#btnMenu.always { display: inline-block; }
+.menu-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.menu-list .btn { text-align: left; }
+
+.people { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.people::-webkit-scrollbar { display: none; }
+.who { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 10px; min-width: 70px; border-radius: 12px; background: var(--shade); border: 1px solid var(--line); }
+.who .n { font-weight: 800; font-size: 12.5px; max-width: 86px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who .s { font-family: var(--f-display); font-weight: 800; font-size: 17px; color: var(--accent); line-height: 1; }
+.who .t { font-size: 10px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.who.done { border-color: var(--mint); }
+.who.done .t { color: var(--mint); }
+.who.me { box-shadow: inset 0 0 0 1px var(--accent); }
+
+.act { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); }
+.act.mine { border-color: var(--accent); }
+.status { font-size: 15px; font-weight: 800; }
+.act.mine .status { color: var(--accent); }
+.sub { font-size: 13px; color: var(--muted); font-weight: 600; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.actions .btn { flex: 1; }
+
+.log { font-size: 12.5px; color: var(--muted); }
+.log summary { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 2px 0; }
+.log ol { margin: 6px 0 0; padding: 8px 12px 8px 30px; max-height: 140px; overflow-y: auto; background: var(--shade); border-radius: 10px; border: 1px solid var(--line); }
+
+.modal { position: fixed; inset: 0; z-index: 20; background: var(--backdrop); display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.sheet { width: min(100%, 520px); max-height: 100%; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px 20px; box-shadow: 0 20px 50px var(--shadow); }
+.sheet h2 { font-size: 25px; margin-bottom: 4px; }
+.sheet h2 span { color: var(--accent); }
+.sheet .lede { color: var(--muted); margin: 0 0 14px; }
+.sheet ul.rules { margin: 0 0 16px; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+.sheet ul.rules b { color: var(--accent); }
+.order { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.order li { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: var(--shade); border: 1px solid var(--line); }
+.order li.me-row { border-color: var(--accent); }
+.order .pl { font-family: var(--f-display); font-weight: 800; color: var(--accent); font-size: 18px; }
+.order .nm { font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.order .pts { font-variant-numeric: tabular-nums; font-weight: 800; text-align: right; min-width: 52px; }
+.order .pts small { display: block; color: var(--muted); font-weight: 600; font-size: 11px; }
+.sheet-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.stage { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: start; padding: 4px 2px 8px; overflow-y: auto; }
+.stage > * { width: 100%; max-width: 560px; }
+.act.mine { border-color: var(--accent); }
+.sheet .lede { margin-bottom: 14px; }
+
+.lang-row { display: flex; gap: 6px; }
+.look-row { align-items: center; flex-wrap: wrap; }
+.look-row .eyebrow { margin-inline-end: 4px; }
+.look-row .ghost[aria-pressed="true"], .menu-list .ghost[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.lang-row .ghost[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* HUD: LCD clock, strikes, progress */
+.hud { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 16px; background: #080504; border: 1px solid var(--line); }
+.lcd { font-family: var(--f-mono); font-size: 46px; line-height: 1; color: #FF4B2B; letter-spacing: .06em; text-shadow: 0 0 14px rgba(255, 75, 43, .6); direction: ltr; }
+.lcd.off { color: #5a3a30; text-shadow: none; }
+.lcd.low { animation: blink 1s steps(2, jump-none) infinite; }
+@keyframes blink { 50% { opacity: .35; } }
+.hud-mid { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.hud-mid b { font-family: var(--f-display); font-size: 18px; color: var(--ink); letter-spacing: 0; }
+.strikes { display: flex; gap: 6px; }
+.strikes i { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--line); display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 15px; color: transparent; }
+.strikes i.on { border-color: var(--pink); color: var(--pink); background: rgba(255, 79, 109, .16); }
+.zap { animation: zap .45s ease; }
+@keyframes zap { 0%, 100% { box-shadow: none; } 20% { box-shadow: inset 0 0 0 4px var(--pink), 0 0 40px rgba(255, 79, 109, .6); } }
+
+/* Role cards */
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.card h2 { font-size: 24px; }
+.card h2 span { color: var(--accent); }
+.card p { margin: 0; color: var(--muted); }
+.holders { font-size: 12.5px; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; }
+.holders span { background: var(--shade); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+.holders b { color: var(--ink); }
+.tagrole { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+
+/* Bomb */
+.binfo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.plate { background: #0b0807; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; }
+.plate small { font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.plate b { font-family: var(--f-mono); font-size: 24px; letter-spacing: .12em; font-weight: 400; direction: ltr; text-align: start; }
+.plate.wide { grid-column: 1 / -1; }
+.inds { display: flex; gap: 8px; flex-wrap: wrap; direction: ltr; }
+.ind { font-family: var(--f-mono); font-size: 16px; padding: 3px 9px; border-radius: 8px; border: 2px solid #4b4036; color: #6d5f52; }
+.ind.lit { border-color: var(--mint); color: #0b0807; background: var(--mint); box-shadow: 0 0 12px rgba(121, 224, 138, .5); }
+.namesrow { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+
+.mods { display: flex; flex-direction: column; gap: 12px; }
+.mod { background: var(--panel); border: 2px solid #3a2f25; border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 10px; position: relative; }
+.mod.done { border-color: var(--mint); }
+.mod.done > :not(.mh) { opacity: .45; pointer-events: none; }
+.mh { display: flex; justify-content: space-between; align-items: center; }
+.mh b { font-family: var(--f-mono); font-weight: 400; font-size: 22px; color: var(--accent); }
+.mh .ok { color: var(--mint); font-weight: 800; font-size: 13px; }
+.mnote { font-size: 12px; color: var(--muted); margin: 0; }
+
+.wires { display: flex; flex-direction: column; gap: 4px; direction: ltr; }
+.wire { position: relative; height: 38px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; gap: 0; }
+.wire::before, .wire::after { content: ''; width: 16px; height: 22px; background: linear-gradient(#777, #444); border-radius: 4px; flex: none; }
+.wire .wl { flex: 1; height: 11px; background: var(--wc); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .35); margin: 0 -1px; }
+.wire.sel .wl { outline: 3px solid #fff; outline-offset: 2px; }
+.wire.cut .wl { -webkit-mask: linear-gradient(90deg, #000 0 36%, transparent 36% 64%, #000 64%); mask: linear-gradient(90deg, #000 0 36%, transparent 36% 64%, #000 64%); }
+.wn { display: none; position: absolute; inset-inline-start: 26px; top: 50%; transform: translateY(-50%); font-size: 11px; font-weight: 800; background: rgba(0, 0, 0, .7); padding: 1px 6px; border-radius: 6px; color: #fff; }
+.names .wn { display: block; }
+
+.btnmod { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.bigbtn { width: 138px; height: 138px; border-radius: 50%; border: 7px solid rgba(0, 0, 0, .4); background: var(--bc); color: var(--bt, #111); font-family: var(--f-display); font-weight: 800; font-size: 18px; letter-spacing: .03em; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; box-shadow: 0 8px 0 rgba(0, 0, 0, .45); transition: transform .08s, box-shadow .08s; }
+.bigbtn.held { transform: translateY(6px); box-shadow: 0 2px 0 rgba(0, 0, 0, .45); }
+.strip { width: 18px; height: 110px; border-radius: 9px; background: #1a1411; border: 2px solid var(--line); }
+.strip.on { background: var(--sc); box-shadow: 0 0 16px var(--sc); }
+
+.keys { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sym { min-height: 78px; border-radius: 14px; border: 2px solid #4b4036; background: #1b1511; font-size: 40px; line-height: 1; color: var(--ink); font-family: 'Segoe UI Symbol', 'Noto Sans Symbols', system-ui, sans-serif; }
+.sym.on { background: var(--mint); border-color: var(--mint); color: #08210e; }
+
+.simon { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 240px; margin: 0 auto; width: 100%; }
+.pad { aspect-ratio: 1.3; border-radius: 16px; border: 3px solid rgba(0, 0, 0, .4); background: var(--pc); opacity: .42; transition: opacity .08s, box-shadow .08s; }
+.pad.lit { opacity: 1; box-shadow: 0 0 26px var(--pc); }
+.pad:active { opacity: .85; }
+.pips { display: flex; gap: 6px; justify-content: center; }
+.pips i { width: 11px; height: 11px; border-radius: 50%; background: #4b4036; }
+.pips i.on { background: var(--mint); }
+
+.pcols { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; direction: ltr; }
+.pcol { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+.pcol button { min-height: 34px; border-radius: 9px; border: 1px solid var(--line); background: var(--shade); font-size: 15px; }
+.pcol .pl { height: 54px; display: grid; place-items: center; font-family: var(--f-mono); font-size: 34px; background: #0b0807; border: 2px solid #4b4036; border-radius: 9px; color: #ffcf5a; }
+
+/* Manual */
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tabs .ghost[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.page { background: #F4ECDD; color: #2A1F14; border-radius: 14px; padding: 16px 16px 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 26px var(--shadow); }
+.page h3 { font-size: 22px; letter-spacing: .02em; text-transform: uppercase; border-bottom: 3px solid #2A1F14; padding-bottom: 4px; }
+.page h4 { margin: 6px 0 0; font-family: var(--f-display); font-size: 15px; text-transform: uppercase; letter-spacing: .06em; }
+.page p { margin: 0; font-size: 14px; }
+.page .look { font-style: italic; color: #6b5a47; }
+.page ol, .page ul { margin: 0; padding-inline-start: 22px; display: flex; flex-direction: column; gap: 5px; font-size: 14px; }
+.page li .then { display: block; font-weight: 800; }
+.page li .then::before { content: '→ '; }
+[dir="rtl"] .page li .then::before { content: '← '; }
+.page li.def { list-style: none; margin-inline-start: -22px; font-weight: 800; }
+.page table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.page th, .page td { border: 1.5px solid #2A1F14; padding: 5px 8px; text-align: center; }
+.page th { background: rgba(42, 31, 20, .12); }
+.sw { display: inline-block; width: 13px; height: 13px; border-radius: 50%; background: var(--c); border: 1.5px solid rgba(0, 0, 0, .55); vertical-align: -1px; margin-inline-end: 4px; }
+.cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.cols div { border: 1.5px solid #2A1F14; border-radius: 8px; padding: 6px 2px; text-align: center; font-size: 24px; line-height: 1.5; font-family: 'Segoe UI Symbol', 'Noto Sans Symbols', system-ui, sans-serif; }
+.cols small { display: block; font-size: 10px; font-weight: 800; letter-spacing: .1em; font-family: var(--f-body); }
+.words { columns: 3; font-family: var(--f-mono); font-size: 17px; letter-spacing: .08em; direction: ltr; }
+.words div { padding: 1px 0; }
+.kw { background: rgba(42, 31, 20, .08); border-radius: 6px; padding: 1px 6px; font-weight: 800; }
+
+/* Results */
+.res { text-align: center; align-items: center; }
+.res.win h2 { color: var(--mint); font-size: 34px; }
+.res.lose h2 { color: var(--pink); font-size: 38px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.chips span { background: var(--shade); border: 1px solid var(--line); padding: 5px 12px; border-radius: 999px; font-weight: 800; font-size: 13px; }
+.mlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; width: 100%; }
+.mlist li { display: flex; justify-content: space-between; padding: 8px 12px; border-radius: 12px; background: var(--shade); border: 1px solid var(--line); font-weight: 700; }
+.mlist .y { color: var(--mint); } .mlist .n { color: var(--pink); }
+.big-pts { font-family: var(--f-display); font-weight: 800; font-size: 30px; color: var(--accent); }
+
+/* ===== 3D skin: bevels, bolts, domes, keycaps. All CSS, so it stays sharp and light. ===== */
+body { background-image: radial-gradient(ellipse at 50% 12%, var(--bg-glow), var(--bg) 55%, var(--bg-2)), repeating-linear-gradient(45deg, rgba(255, 255, 255, .018) 0 2px, transparent 2px 7px); }
+.logo svg { filter: drop-shadow(0 6px 5px rgba(0, 0, 0, .65)); width: 52px; height: 52px; }
+.logo { text-shadow: 0 2px 0 rgba(0, 0, 0, .6); }
+.room-code { text-shadow: 0 3px 0 #7a2a10, 0 8px 14px rgba(0, 0, 0, .6); }
+.panel, .sheet, .card, .act {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 38%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 -3px 0 rgba(0, 0, 0, .4), 0 20px 40px rgba(0, 0, 0, .55);
+}
+.input { box-shadow: inset 0 3px 7px rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .08); }
+.btn { background-image: linear-gradient(180deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, 0) 55%); border: 1px solid rgba(255, 255, 255, .2); border-bottom-color: rgba(0, 0, 0, .55); box-shadow: 0 4px 0 rgba(0, 0, 0, .6), 0 9px 14px rgba(0, 0, 0, .35); transition: transform .08s, box-shadow .08s; }
+.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .6), 0 3px 6px rgba(0, 0, 0, .3); }
+.btn.primary { background-image: linear-gradient(180deg, #FF9A70, #FF6A3D 48%, #DE4B1E); border-color: #FFB799; border-bottom-color: #7e2a0d; box-shadow: 0 4px 0 #8c2d0d, 0 10px 18px rgba(255, 106, 61, .35); }
+.btn:disabled { box-shadow: 0 2px 0 rgba(0, 0, 0, .5); }
+.ghost { background-image: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, 0) 60%); box-shadow: 0 3px 0 rgba(0, 0, 0, .55); transition: transform .08s, box-shadow .08s; }
+.ghost:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, .55); }
+.who { background-image: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, 0) 60%); box-shadow: 0 3px 0 rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .12); }
+
+.hud { background: linear-gradient(180deg, #030201, #0e0a07); border: 0; margin: 4px 5px; width: calc(100% - 10px); box-shadow: inset 0 4px 12px rgba(0, 0, 0, .95), 0 0 0 5px #3a3027, 0 0 0 6px rgba(255, 255, 255, .14), 0 10px 18px rgba(0, 0, 0, .5); }
+.lcd { text-shadow: 0 0 6px rgba(255, 75, 43, .9), 0 0 20px rgba(255, 75, 43, .5); }
+.strikes i { background: linear-gradient(180deg, #120d0a, #1d1611); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .8); }
+.strikes i.on { box-shadow: inset 0 2px 4px rgba(0, 0, 0, .5), 0 0 12px rgba(255, 79, 109, .6); }
+
+.mod { background: linear-gradient(150deg, #43372c, #272019 55%, #17120e); border: 2px solid #52443a; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .14), inset 0 -4px 0 rgba(0, 0, 0, .5), 0 12px 22px rgba(0, 0, 0, .55); }
+.mod.done { border-color: var(--mint); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .14), inset 0 -4px 0 rgba(0, 0, 0, .5), 0 0 18px rgba(121, 224, 138, .25), 0 12px 22px rgba(0, 0, 0, .55); }
+.mod::before, .mod::after { content: ''; position: absolute; top: 9px; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e0d7ca, #7d7468 55%, #2c2620); box-shadow: 0 1px 2px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(0, 0, 0, .25); }
+.mod::before { inset-inline-start: 9px; }
+.mod::after { inset-inline-end: 9px; }
+.mh { padding-inline: 20px; min-height: 22px; }
+.plate { background: linear-gradient(180deg, #17120e, #0a0705); box-shadow: inset 0 3px 8px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .1); }
+.ind { background: linear-gradient(180deg, #17120e, #0d0907); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .7); }
+.ind.lit { background: linear-gradient(180deg, #a6f5b0, #5fd274); }
+
+.wire::before, .wire::after { background: linear-gradient(90deg, #d4d4d4, #7b7b7b 55%, #3a3a3a); box-shadow: 0 2px 3px rgba(0, 0, 0, .6); }
+.wire .wl { height: 13px; border-radius: 7px; background: linear-gradient(180deg, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 38%, rgba(0, 0, 0, .4) 100%), var(--wc); box-shadow: 0 4px 5px rgba(0, 0, 0, .55); }
+.wire.cut .wl { box-shadow: none; }
+
+.bigbtn { border: 8px solid #2f2720; background: radial-gradient(circle at 36% 26%, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 38%), radial-gradient(circle at 50% 62%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, .38)), var(--bc); box-shadow: 0 11px 0 #14100c, 0 20px 26px rgba(0, 0, 0, .55), inset 0 -9px 16px rgba(0, 0, 0, .35), inset 0 7px 10px rgba(255, 255, 255, .3); text-shadow: 0 1px 0 rgba(255, 255, 255, .3); }
+.bigbtn.held { transform: translateY(9px); box-shadow: 0 2px 0 #14100c, 0 5px 8px rgba(0, 0, 0, .5), inset 0 -6px 12px rgba(0, 0, 0, .4), inset 0 4px 8px rgba(255, 255, 255, .2); }
+.strip { box-shadow: inset 0 3px 6px rgba(0, 0, 0, .8); }
+.strip.on { box-shadow: 0 0 18px var(--sc), inset 0 2px 4px rgba(255, 255, 255, .5); }
+
+.sym { background: linear-gradient(180deg, #4a3f35, #271f18 65%, #1c1611); border: 2px solid #5b4d41; box-shadow: 0 6px 0 #0b0806, 0 10px 14px rgba(0, 0, 0, .5), inset 0 2px 0 rgba(255, 255, 255, .22); text-shadow: 0 2px 2px rgba(0, 0, 0, .6); transition: transform .07s, box-shadow .07s; }
+.sym:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 #0b0806, inset 0 2px 0 rgba(255, 255, 255, .18); }
+.sym.on { background: linear-gradient(180deg, #a6f5b0, #5fd274); border-color: #c7fbce; box-shadow: 0 2px 0 #1b6a2c, 0 0 16px rgba(121, 224, 138, .5); transform: translateY(3px); }
+
+.pad { opacity: .5; background: radial-gradient(ellipse at 30% 18%, rgba(255, 255, 255, .65), rgba(255, 255, 255, 0) 46%), linear-gradient(180deg, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, .35)), var(--pc); box-shadow: 0 7px 0 rgba(0, 0, 0, .55), 0 12px 14px rgba(0, 0, 0, .4), inset 0 2px 0 rgba(255, 255, 255, .3); }
+.pad.lit { opacity: 1; box-shadow: 0 3px 0 rgba(0, 0, 0, .55), 0 0 30px var(--pc), inset 0 2px 0 rgba(255, 255, 255, .5); transform: translateY(3px); }
+.pad:active { opacity: .9; transform: translateY(4px); }
+.pcol button { background-image: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0) 60%); box-shadow: 0 3px 0 rgba(0, 0, 0, .6); }
+.pcol button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, .6); }
+.pcol .pl { background: linear-gradient(180deg, #050302, #130d09); box-shadow: inset 0 4px 8px rgba(0, 0, 0, .9); text-shadow: 0 0 10px rgba(255, 207, 90, .6); }
+
+.tabs .ghost { box-shadow: 0 3px 0 rgba(0, 0, 0, .55); }
+.page { background: linear-gradient(90deg, rgba(0, 0, 0, .1) 0, rgba(0, 0, 0, 0) 14px), linear-gradient(180deg, #FAF3E4, #EFE5D0); border-inline-start: 12px solid #8a2f18; box-shadow: 0 2px 0 #cdbfa6, 0 4px 0 #b9ab92, 0 18px 30px rgba(0, 0, 0, .6); }
+.page h3 { text-shadow: 0 1px 0 rgba(255, 255, 255, .6); }
+.mlist li, .chips span { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 2px 0 rgba(0, 0, 0, .4); }
+.big-pts { text-shadow: 0 3px 0 #7a2a10, 0 8px 14px rgba(0, 0, 0, .55); }
+.holders span { box-shadow: 0 2px 0 rgba(0, 0, 0, .45); }
+
+/* ===== The bomb: one 3D case (CSS 3D). Sizes come from sizeBomb(); these are fallbacks. ===== */
+.stage3d { --cw: 330px; --ch: 225px; --cd: 106px; --slot: 94px; --ts: .34; position: relative; z-index: 0; height: calc(var(--ch) + var(--cd) * 1.25 + 40px); display: grid; place-items: center; perspective: 1700px; perspective-origin: 50% 40%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.stage3d:active { cursor: grabbing; }
+.stage3d.pop { animation: popin .35s ease; }
+@keyframes popin { from { transform: scale(1.18); opacity: .4; } }
+.case { --k1: #4D4034; --k2: #2B231C; --k3: #191410; --ke: #615142; position: relative; width: var(--cw); height: var(--ch); transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry)); }
+.case.anim { transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.face { position: absolute; display: flex; align-items: center; justify-content: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 10px; background: linear-gradient(150deg, var(--k1), var(--k2) 60%, var(--k3)); box-shadow: inset 0 0 0 2px var(--ke), inset 0 0 22px rgba(0, 0, 0, .55); }
+.f-front, .f-back { left: 0; top: 0; width: var(--cw); height: var(--ch); }
+.f-front { transform: translateZ(calc(var(--cd) / 2)); }
+.f-back { transform: rotateY(180deg) translateZ(calc(var(--cd) / 2)); }
+.f-left, .f-right { top: 0; left: calc((var(--cw) - var(--cd)) / 2); width: var(--cd); height: var(--ch); }
+.f-left { transform: rotateY(-90deg) translateZ(calc(var(--cw) / 2)); }
+.f-right { transform: rotateY(90deg) translateZ(calc(var(--cw) / 2)); }
+.f-top, .f-bottom { left: 0; top: calc((var(--ch) - var(--cd)) / 2); width: var(--cw); height: var(--cd); }
+.f-top { transform: rotateX(90deg) translateZ(calc(var(--ch) / 2)); }
+.f-bottom { transform: rotateX(-90deg) translateZ(calc(var(--ch) / 2)); }
+/* bolts on every face corner */
+.face::before { content: ''; position: absolute; inset: 6px; pointer-events: none; background:
+  radial-gradient(circle at 5px 5px, #d8cfc2 0 2px, #5f564c 3px 4px, transparent 4.5px) 0 0 / 100% 100% no-repeat,
+  radial-gradient(circle at calc(100% - 5px) 5px, #d8cfc2 0 2px, #5f564c 3px 4px, transparent 4.5px),
+  radial-gradient(circle at 5px calc(100% - 5px), #d8cfc2 0 2px, #5f564c 3px 4px, transparent 4.5px),
+  radial-gradient(circle at calc(100% - 5px) calc(100% - 5px), #d8cfc2 0 2px, #5f564c 3px 4px, transparent 4.5px); }
+.slots { position: absolute; inset: 12px; display: grid; grid-template-columns: repeat(3, var(--slot)); grid-template-rows: repeat(2, var(--slot)); gap: 8px; }
+.slot { position: relative; border-radius: 9px; background: #17120E; box-shadow: inset 0 3px 9px rgba(0, 0, 0, .85), 0 1px 0 rgba(255, 255, 255, .1); overflow: hidden; cursor: pointer; transition: box-shadow .15s; }
+.slot[data-act="zoom"]:hover { box-shadow: inset 0 3px 9px rgba(0, 0, 0, .85), 0 0 0 2px var(--accent); }
+.slot:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.slot .thumb { position: absolute; inset: 0; pointer-events: none; }
+.thumb-in { width: 280px; height: 280px; transform: scale(var(--ts)); transform-origin: 0 0; display: flex; align-items: center; justify-content: center; padding: 26px 18px 14px; }
+.slot .thumb-in .mod { width: 100%; border: 0; background: none; box-shadow: none; padding: 0; }
+.slot .thumb-in .mod::before, .slot .thumb-in .mod::after, .thumb-in .mnote, .thumb-in .btn { display: none; }
+.slot .sl { position: absolute; top: 3px; inset-inline-start: 7px; font-family: var(--f-mono); font-size: 13px; color: var(--accent); z-index: 1; }
+.led { position: absolute; top: 6px; inset-inline-end: 7px; width: 9px; height: 9px; border-radius: 50%; background: #2a2622; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .8); z-index: 1; }
+.led.on { background: #79E08A; box-shadow: 0 0 9px #79E08A; }
+.slot.empty { cursor: default; background: repeating-linear-gradient(0deg, #14100c 0 6px, #231b15 6px 9px); }
+.slot.timer { cursor: default; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; background: #050302; }
+.mini-lcd { font-family: var(--f-mono); color: #FF4B2B; text-shadow: 0 0 8px rgba(255, 75, 43, .75); font-size: calc(var(--slot) * .3); line-height: 1; direction: ltr; }
+.mini-strikes { display: flex; gap: 4px; }
+.mini-strikes i { width: 10px; height: 10px; border-radius: 3px; border: 1.5px solid #4b4036; }
+.mini-strikes i.on { background: var(--pink); border-color: var(--pink); box-shadow: 0 0 6px var(--pink); }
+.sticker { background: #F3EFE6; color: #151515; border-radius: 4px; padding: 5px 14px; box-shadow: 0 2px 4px rgba(0, 0, 0, .55); text-align: center; transform: rotate(-2deg); }
+.sticker small { display: block; font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.sticker b { font-family: var(--f-mono); font-weight: 400; font-size: calc(var(--cd) * .24); letter-spacing: .12em; direction: ltr; display: block; }
+.f-bottom .inds { gap: 10px; }
+.bats { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+.battery { position: relative; display: block; width: 70%; height: calc(var(--cd) * .27); border-radius: 7px; background: linear-gradient(180deg, #FFE68A, #E0AE28 45%, #8A6510); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .3), 0 3px 5px rgba(0, 0, 0, .55); }
+.battery::after { content: ''; position: absolute; right: -6px; top: 30%; width: 6px; height: 40%; border-radius: 0 3px 3px 0; background: linear-gradient(#ddd, #888); }
+.nobat { font-size: 11px; font-weight: 800; color: var(--muted); text-align: center; padding: 6px; letter-spacing: .06em; text-transform: uppercase; }
+.stencil { font-family: var(--f-display); font-size: calc(var(--cw) * .1); color: rgba(255, 255, 255, .13); letter-spacing: .2em; text-align: center; line-height: 1.1; }
+.stencil small { display: block; font-size: 12px; letter-spacing: .3em; text-transform: uppercase; }
+.rotbar { display: flex; justify-content: center; gap: 8px; }
+.rotbar .ghost { min-width: 44px; min-height: 42px; font-size: 15px; }
+.mnote.center { text-align: center; }
+.zoom-panel { display: flex; flex-direction: column; gap: 10px; }
+.zoom-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.zl { font-family: var(--f-mono); font-size: 20px; color: var(--accent); }
+[data-skin="b"] .case { --k1: #5E6A41; --k2: #3A4227; --k3: #22281A; --ke: #707E4B; }
+[data-skin="b"] .f-front { background: repeating-linear-gradient(-45deg, #F2C230 0 10px, #161616 10px 20px) top / 100% 8px no-repeat, linear-gradient(150deg, var(--k1), var(--k2) 60%, var(--k3)); }
+[data-skin="b"] .slots { top: 16px; }
+[data-skin="b"] .mini-lcd { color: #FFB000; text-shadow: 0 0 8px rgba(255, 176, 0, .75); }
+[data-skin="b"] .stencil { color: rgba(242, 194, 48, .22); }
+[data-skin="c"] .case { --k1: #16306A; --k2: #0D1A3C; --k3: #070D20; --ke: rgba(41, 231, 255, .55); }
+[data-skin="d"] .case { --k1: #FFF8E3; --k2: #FFF1C9; --k3: #F5E3AE; --ke: #1A1A1A; }
+[data-skin="e"] .case { --k1: #F4F6F8; --k2: #D3D8DE; --k3: #AEB6C0; --ke: #8A939D; }
+
+/* ===== LOOK B: Army crate — olive steel, hazard stripes, amber LCD, a manila "top secret" manual ===== */
+:root[data-skin="b"] { --bg: #1E2316; --bg-2: #11150C; --bg-glow: #3E4828; --panel: #2B321F; --ink: #EEF0E2; --muted: #B5BB9E; --line: rgba(238, 240, 226, .16); --accent: #F2C230; --on-accent: #1D1A05; --mint: #9BE36B; --pink: #FF5A45; --f-display: 'Black Ops One', 'Rubik', system-ui, sans-serif; }
+[data-skin="b"] body { background-image: radial-gradient(ellipse at 50% 10%, var(--bg-glow), var(--bg) 55%, var(--bg-2)), repeating-linear-gradient(0deg, rgba(0, 0, 0, .08) 0 1px, transparent 1px 4px); }
+[data-skin="b"] .mod { padding-top: 22px; border-color: #5A6638; background: repeating-linear-gradient(-45deg, #F2C230 0 10px, #161616 10px 20px) top / 100% 9px no-repeat, linear-gradient(150deg, #56603A, #333B22 55%, #1F2415); }
+[data-skin="b"] .mod::before, [data-skin="b"] .mod::after { top: 18px; }
+[data-skin="b"] .hud { box-shadow: inset 0 4px 12px rgba(0, 0, 0, .95), 0 0 0 5px #56603A, 0 0 0 6px rgba(255, 255, 255, .14), 0 10px 18px rgba(0, 0, 0, .5); }
+[data-skin="b"] .lcd { color: #FFB000; text-shadow: 0 0 6px rgba(255, 176, 0, .9), 0 0 20px rgba(255, 176, 0, .45); }
+[data-skin="b"] .btn.primary { background-image: linear-gradient(180deg, #FFE07A, #F2C230 50%, #CC9A0E); border-color: #FFEBA6; box-shadow: 0 4px 0 #6E5205, 0 10px 18px rgba(242, 194, 48, .3); }
+[data-skin="b"] .bigbtn { border-color: #3A4226; }
+[data-skin="b"] .page { position: relative; background: linear-gradient(180deg, #EBDDAE, #DCC98F); border-inline-start-color: #4E5A2A; }
+[data-skin="b"] .page::after { content: 'TOP SECRET'; position: absolute; top: 14px; inset-inline-end: 10px; transform: rotate(8deg); font-family: var(--f-display); font-size: 15px; color: #B0281A; border: 2px solid #B0281A; padding: 2px 8px; border-radius: 4px; opacity: .55; pointer-events: none; }
+[data-skin="b"] .room-code { text-shadow: 0 3px 0 #6E5205, 0 8px 14px rgba(0, 0, 0, .6); }
+[data-skin="b"] .big-pts { text-shadow: 0 3px 0 #6E5205; }
+[data-skin="b"] .sym { background: linear-gradient(180deg, #626E44, #3A4228 65%, #2A301C); border-color: #737F4D; box-shadow: 0 6px 0 #0F120A, 0 10px 14px rgba(0, 0, 0, .5), inset 0 2px 0 rgba(255, 255, 255, .2); }
+[data-skin="b"] .sym:active:not(:disabled) { box-shadow: 0 1px 0 #0F120A, inset 0 2px 0 rgba(255, 255, 255, .16); }
+[data-skin="b"] .pcol .pl, [data-skin="b"] .strip { border-color: #4E5A2A; }
+[data-skin="b"] .pcol .pl { color: #FFB000; text-shadow: 0 0 10px rgba(255, 176, 0, .6); }
+/* the stencil face is for big titles only; small text stays in the readable fonts */
+[data-skin="b"] .who .s, [data-skin="b"] .block h3, [data-skin="b"] .hud-mid b, [data-skin="b"] .order .pl, [data-skin="b"] .page h4 { font-family: 'Rubik', 'Trebuchet MS', system-ui, sans-serif; }
+
+/* ===== LOOK C: Neon lab — glass panels with cyan glow, magenta strikes, a blueprint manual ===== */
+:root[data-skin="c"] { --bg: #070B1A; --bg-2: #03050D; --bg-glow: #13306A; --panel: #0D1530; --ink: #E8F4FF; --muted: #8FA6CF; --line: rgba(120, 200, 255, .24); --accent: #29E7FF; --on-accent: #00222A; --mint: #3CFFB0; --pink: #FF3DCB; --danger: #FF7BDD; --f-display: 'Orbitron', 'Rubik', system-ui, sans-serif; }
+[data-skin="c"] body { background-image: radial-gradient(ellipse at 50% 0%, var(--bg-glow), var(--bg) 60%, var(--bg-2)), linear-gradient(rgba(41, 231, 255, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(41, 231, 255, .05) 1px, transparent 1px); background-size: auto, 28px 28px, 28px 28px; }
+[data-skin="c"] .panel, [data-skin="c"] .sheet, [data-skin="c"] .card, [data-skin="c"] .act { background: rgba(13, 21, 48, .78); backdrop-filter: blur(6px); border-color: rgba(41, 231, 255, .35); box-shadow: 0 0 0 1px rgba(41, 231, 255, .08), 0 0 30px rgba(41, 231, 255, .12), 0 20px 40px rgba(0, 0, 0, .6); }
+[data-skin="c"] .mod { background: linear-gradient(160deg, rgba(41, 231, 255, .14), rgba(13, 21, 48, .92) 45%); border: 1px solid rgba(41, 231, 255, .5); box-shadow: 0 0 22px rgba(41, 231, 255, .18), inset 0 0 26px rgba(41, 231, 255, .08); }
+[data-skin="c"] .mod.done { border-color: var(--mint); box-shadow: 0 0 22px rgba(60, 255, 176, .3); }
+[data-skin="c"] .mod::before, [data-skin="c"] .mod::after { width: 7px; height: 7px; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+[data-skin="c"] .hud { background: #020410; box-shadow: inset 0 0 16px rgba(41, 231, 255, .15), 0 0 0 1px rgba(41, 231, 255, .55), 0 0 26px rgba(41, 231, 255, .25); }
+[data-skin="c"] .lcd { color: #29E7FF; text-shadow: 0 0 8px rgba(41, 231, 255, .95), 0 0 24px rgba(41, 231, 255, .6); }
+[data-skin="c"] .strikes i.on { border-color: var(--pink); color: var(--pink); box-shadow: 0 0 14px rgba(255, 61, 203, .7); }
+[data-skin="c"] .btn { background: rgba(41, 231, 255, .06); border-color: rgba(41, 231, 255, .4); box-shadow: 0 0 12px rgba(41, 231, 255, .12); }
+[data-skin="c"] .btn.primary { background: linear-gradient(180deg, #7AF3FF, #29E7FF); color: #00222A; border-color: #B8F9FF; box-shadow: 0 0 22px rgba(41, 231, 255, .55); }
+[data-skin="c"] .ghost, [data-skin="c"] .who { background: rgba(41, 231, 255, .05); border-color: rgba(41, 231, 255, .35); box-shadow: none; }
+[data-skin="c"] .sym { background: rgba(41, 231, 255, .07); border: 1px solid rgba(41, 231, 255, .5); box-shadow: 0 0 14px rgba(41, 231, 255, .15); color: #DFFBFF; text-shadow: 0 0 10px rgba(41, 231, 255, .9); }
+[data-skin="c"] .sym.on { background: rgba(60, 255, 176, .25); border-color: var(--mint); color: #DFFFF1; box-shadow: 0 0 18px rgba(60, 255, 176, .55); transform: none; }
+[data-skin="c"] .pad { border: 1px solid rgba(255, 255, 255, .25); box-shadow: 0 0 10px rgba(0, 0, 0, .5); }
+[data-skin="c"] .bigbtn { border-color: #0D1A3A; box-shadow: 0 0 0 2px rgba(41, 231, 255, .6), 0 0 30px rgba(41, 231, 255, .35), 0 10px 0 #020410, inset 0 -9px 16px rgba(0, 0, 0, .35), inset 0 7px 10px rgba(255, 255, 255, .3); }
+[data-skin="c"] .plate, [data-skin="c"] .pcol .pl { background: #020410; border-color: rgba(41, 231, 255, .35); }
+[data-skin="c"] .pcol .pl { color: #29E7FF; text-shadow: 0 0 10px rgba(41, 231, 255, .8); }
+[data-skin="c"] .page { background: linear-gradient(rgba(255, 255, 255, .07) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, rgba(255, 255, 255, .07) 1px, transparent 1px) 0 0 / 22px 22px, #0B2D63; color: #E3F2FF; border-inline-start-color: #29E7FF; box-shadow: 0 0 24px rgba(41, 231, 255, .2), 0 18px 30px rgba(0, 0, 0, .6); }
+[data-skin="c"] .page h3 { border-bottom-color: #E3F2FF; text-shadow: none; }
+[data-skin="c"] .page .look { color: #9EC6F0; }
+[data-skin="c"] .page th, [data-skin="c"] .page td, [data-skin="c"] .cols div { border-color: rgba(227, 242, 255, .55); }
+[data-skin="c"] .page th, [data-skin="c"] .kw { background: rgba(255, 255, 255, .1); }
+[data-skin="c"] .room-code, [data-skin="c"] .big-pts { text-shadow: 0 0 14px rgba(41, 231, 255, .8); }
+
+/* ===== LOOK D: Toy box — bright yellow, thick black outlines, hard offset shadows (cartoon 3D) ===== */
+:root[data-skin="d"] { --bg: #FFCF3F; --bg-2: #F5B400; --bg-glow: #FFE27A; --panel: #FFF8E3; --shade: rgba(0, 0, 0, .06); --ink: #1A1A1A; --muted: #5A4B2C; --line: #1A1A1A; --accent: #FF4D3D; --on-accent: #FFFFFF; --mint: #1FAE5B; --pink: #E8304A; --danger: #C2002E; --backdrop: rgba(26, 26, 26, .6); --f-display: 'Bungee', 'Rubik', system-ui, sans-serif; color-scheme: light; }
+[data-skin="d"] body { background: radial-gradient(rgba(0, 0, 0, .1) 1.2px, transparent 1.6px) 0 0 / 14px 14px, #FFCF3F; }
+[data-skin="d"] .panel, [data-skin="d"] .sheet, [data-skin="d"] .card, [data-skin="d"] .act, [data-skin="d"] .mod, [data-skin="d"] .who, [data-skin="d"] .page, [data-skin="d"] .plate, [data-skin="d"] .input, [data-skin="d"] .sym, [data-skin="d"] .pad, [data-skin="d"] .mlist li, [data-skin="d"] .chips span, [data-skin="d"] .holders span, [data-skin="d"] .plist li, [data-skin="d"] .order li { border: 3px solid #1A1A1A; box-shadow: 5px 5px 0 #1A1A1A; background-image: none; }
+[data-skin="d"] .panel, [data-skin="d"] .sheet, [data-skin="d"] .card, [data-skin="d"] .act, [data-skin="d"] .mod { background-color: #FFF8E3; }
+[data-skin="d"] .mod::before, [data-skin="d"] .mod::after { background: #1A1A1A; box-shadow: none; width: 9px; height: 9px; }
+[data-skin="d"] .mod.done { border-color: var(--mint); box-shadow: 5px 5px 0 var(--mint); }
+[data-skin="d"] .input { background: #FFFFFF; color: #1A1A1A; }
+[data-skin="d"] .btn, [data-skin="d"] .ghost { background: #FFFFFF; border: 3px solid #1A1A1A; box-shadow: 4px 4px 0 #1A1A1A; color: #1A1A1A; }
+[data-skin="d"] .btn.primary, [data-skin="d"] .tabs .ghost[aria-pressed="true"], [data-skin="d"] .lang-row .ghost[aria-pressed="true"] { background: #FF4D3D; color: #FFFFFF; border-color: #1A1A1A; box-shadow: 4px 4px 0 #1A1A1A; }
+[data-skin="d"] .btn:active:not(:disabled), [data-skin="d"] .ghost:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #1A1A1A; }
+[data-skin="d"] .hud { background: #1A1A1A; border: 3px solid #1A1A1A; box-shadow: 5px 5px 0 rgba(0, 0, 0, .35); }
+[data-skin="d"] .hud-mid { color: #CFC6B0; } [data-skin="d"] .hud-mid b { color: #FFFFFF; }
+[data-skin="d"] .plate { background: #1A1A1A; color: #FFFFFF; } [data-skin="d"] .plate small { color: #CFC6B0; }
+[data-skin="d"] .sym { background: #FFFFFF; color: #1A1A1A; text-shadow: none; }
+[data-skin="d"] .sym:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: 1px 1px 0 #1A1A1A; }
+[data-skin="d"] .sym.on { background: var(--mint); color: #FFFFFF; transform: translate(3px, 3px); box-shadow: 2px 2px 0 #1A1A1A; }
+[data-skin="d"] .pad { opacity: .55; background: var(--pc); } [data-skin="d"] .pad.lit { opacity: 1; box-shadow: 5px 5px 0 #1A1A1A, 0 0 26px var(--pc); }
+[data-skin="d"] .bigbtn { border: 5px solid #1A1A1A; background: radial-gradient(circle at 36% 28%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 30%), var(--bc); box-shadow: 7px 7px 0 #1A1A1A; }
+[data-skin="d"] .bigbtn.held { transform: translate(6px, 6px); box-shadow: 1px 1px 0 #1A1A1A; }
+[data-skin="d"] .wire::before, [data-skin="d"] .wire::after { background: #1A1A1A; }
+[data-skin="d"] .wire .wl { border: 2px solid #1A1A1A; box-shadow: 3px 3px 0 #1A1A1A; }
+[data-skin="d"] .pcol button { background: #FFFFFF; border: 2px solid #1A1A1A; box-shadow: 3px 3px 0 #1A1A1A; }
+[data-skin="d"] .pcol .pl { background: #1A1A1A; border-color: #1A1A1A; }
+[data-skin="d"] .page { background-color: #FFFFFF; border-inline-start: 12px solid #FF4D3D; }
+[data-skin="d"] .room-code, [data-skin="d"] .big-pts { text-shadow: 3px 3px 0 #1A1A1A; }
+[data-skin="d"] .logo { text-shadow: 3px 3px 0 #FFFFFF; }
+[data-skin="d"] .who.me { box-shadow: 5px 5px 0 var(--accent); }
+
+/* ===== LOOK E: Brushed steel — light aluminium casing, red accents, dark screens ===== */
+:root[data-skin="e"] { --bg: #D5DAE0; --bg-2: #AEB6C0; --bg-glow: #F5F7F9; --panel: #EEF1F4; --shade: rgba(29, 35, 43, .06); --ink: #1D232B; --muted: #5B6571; --line: rgba(29, 35, 43, .2); --accent: #E5372B; --on-accent: #FFFFFF; --mint: #1A9A52; --pink: #D62246; --danger: #B4142F; --backdrop: rgba(29, 35, 43, .55); color-scheme: light; }
+[data-skin="e"] body { background-image: radial-gradient(ellipse at 50% 0%, var(--bg-glow), var(--bg) 60%, var(--bg-2)); }
+[data-skin="e"] .panel, [data-skin="e"] .sheet, [data-skin="e"] .card, [data-skin="e"] .act, [data-skin="e"] .mod { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .22) 0 1px, rgba(0, 0, 0, .025) 1px 3px), linear-gradient(180deg, #F7F8FA, #CDD3DA); border: 1px solid #98A1AC; box-shadow: inset 0 1px 0 #FFFFFF, inset 0 -3px 0 rgba(0, 0, 0, .12), 0 14px 26px rgba(29, 35, 43, .25); }
+[data-skin="e"] .mod.done { border-color: var(--mint); }
+[data-skin="e"] .input { background: #FFFFFF; box-shadow: inset 0 2px 5px rgba(0, 0, 0, .15); }
+[data-skin="e"] .btn, [data-skin="e"] .ghost, [data-skin="e"] .who { background: linear-gradient(180deg, #FFFFFF, #DDE2E7); border-color: #98A1AC; color: var(--ink); box-shadow: 0 3px 0 #8A939D, 0 6px 10px rgba(29, 35, 43, .18); }
+[data-skin="e"] .btn.primary { background: linear-gradient(180deg, #FF6B5E, #E5372B 55%, #C1261C); color: #FFFFFF; border-color: #A51F17; box-shadow: 0 4px 0 #7D160F, 0 10px 16px rgba(229, 55, 43, .3); }
+[data-skin="e"] .tabs .ghost[aria-pressed="true"], [data-skin="e"] .lang-row .ghost[aria-pressed="true"] { background: #E5372B; color: #FFFFFF; border-color: #A51F17; }
+[data-skin="e"] .hud { box-shadow: inset 0 4px 12px rgba(0, 0, 0, .95), 0 0 0 5px #A9B1BB, 0 0 0 6px #FFFFFF, 0 10px 18px rgba(29, 35, 43, .3); }
+[data-skin="e"] .hud-mid { color: #9AA6B2; } [data-skin="e"] .hud-mid b { color: #FFFFFF; }
+[data-skin="e"] .plate { background: linear-gradient(180deg, #151A20, #0B0F13); color: #E9EEF3; border-color: #6E7782; } [data-skin="e"] .plate small { color: #9AA6B2; }
+[data-skin="e"] .sym { background: linear-gradient(180deg, #FFFFFF, #D6DBE1); border-color: #98A1AC; color: #1D232B; text-shadow: none; box-shadow: 0 5px 0 #8A939D, 0 9px 12px rgba(29, 35, 43, .25), inset 0 2px 0 #FFFFFF; }
+[data-skin="e"] .sym:active:not(:disabled) { box-shadow: 0 1px 0 #8A939D; }
+[data-skin="e"] .pcol button { background: linear-gradient(180deg, #FFFFFF, #D6DBE1); border-color: #98A1AC; box-shadow: 0 3px 0 #8A939D; }
+[data-skin="e"] .bigbtn { border-color: #7D8590; box-shadow: 0 11px 0 #59616B, 0 20px 26px rgba(29, 35, 43, .4), inset 0 -9px 16px rgba(0, 0, 0, .3), inset 0 7px 10px rgba(255, 255, 255, .35); }
+[data-skin="e"] .strip { background: #1A1F25; }
+[data-skin="e"] .page { border-inline-start-color: #E5372B; background: linear-gradient(180deg, #FFFFFF, #F1F3F5); color: #1D232B; }
+[data-skin="e"] .room-code, [data-skin="e"] .big-pts { text-shadow: 0 2px 0 #FFFFFF, 0 4px 8px rgba(29, 35, 43, .25); }
+[data-skin="e"] .logo svg { filter: drop-shadow(0 6px 5px rgba(29, 35, 43, .35)); }
+
+@media (max-width: 560px) {
+  #btnRules, #btnScores, #btnLeave { display: none; }
+  #btnMenu { display: inline-block; }
+  .room-code { font-size: 40px; }
+  .lcd { font-size: 38px; }
+  .words { columns: 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="bomb" viewBox="0 0 64 64"><defs><radialGradient id="bSph" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#7a7a7a"/><stop offset=".45" stop-color="#2d2d2d"/><stop offset="1" stop-color="#080808"/></radialGradient><linearGradient id="bCap" x1="0" x2="1"><stop offset="0" stop-color="#e2e2e2"/><stop offset=".5" stop-color="#8c8c8c"/><stop offset="1" stop-color="#3f3f3f"/></linearGradient><radialGradient id="bSpark"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#FFC857"/><stop offset="1" stop-color="#FF6A3D" stop-opacity="0"/></radialGradient></defs><ellipse cx="31" cy="60.5" rx="17" ry="3" fill="#000" opacity=".4"/><circle cx="30" cy="38" r="21" fill="url(#bSph)"/><ellipse cx="22" cy="28" rx="7.5" ry="4.5" fill="#fff" opacity=".3" transform="rotate(-35 22 28)"/><rect x="25" y="9" width="13" height="10" rx="2.5" fill="url(#bCap)" transform="rotate(32 31 14)"/><path d="M41 11 Q50 4 55 11" fill="none" stroke="#e3d2b0" stroke-width="3" stroke-linecap="round"/><circle cx="56" cy="10" r="7" fill="url(#bSpark)"/><circle cx="56" cy="10" r="2.5" fill="#fff"/></symbol></svg>
+
+<section class="screen" id="home" hidden>
+  <div class="panel">
+    <div>
+      <h1 class="logo"><svg aria-hidden="true"><use href="#bomb"/></svg><span data-t>Defuse</span></h1>
+      <p class="tagline" data-t>One of you sees the bomb. Everyone else holds the manual. Nobody can see the other side, so talk fast.</p>
+    </div>
+    <div class="lang-row" role="group" aria-label="Language">
+      <button class="ghost" type="button" data-lang="en" aria-pressed="true">English</button>
+      <button class="ghost" type="button" data-lang="ar" aria-pressed="false">العربية</button>
+    </div>
+    <label class="eyebrow" for="hName" data-t>Your name</label>
+    <input class="input" id="hName" maxlength="14" autocomplete="nickname" placeholder="Type your name" data-tp>
+    <div class="block">
+      <h3 data-t>Play with friends</h3>
+      <div id="onlineBox" class="row" style="flex-direction: column; align-items: stretch;">
+        <button class="btn primary" id="hCreate" type="button" data-t>Create a room</button>
+        <form class="row" id="joinForm">
+          <input class="input code-input grow" id="hCode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:auto">
+          <button class="btn" id="hJoin" type="submit" data-t>Join room</button>
+        </form>
+        <button class="btn" id="hReopen" type="button" hidden>Reopen your room</button>
+      </div>
+      <p class="note" id="onlineNote" hidden>Online rooms work on the website, not inside this preview: <a href="https://libyan11.github.io/defuse/" target="_blank" rel="noopener">libyan11.github.io/defuse</a></p>
+      <p class="note" data-t>2 to 8 players, each on their own phone. Needs at least 2: one Defuser and one Expert.</p>
+    </div>
+    <p class="msg" id="homeMsg" aria-live="polite"></p>
+    <div class="row"><button class="ghost" id="hRules" type="button" data-t>Rules</button></div>
+  </div>
+</section>
+
+<section class="screen" id="lobby" hidden>
+  <div class="panel">
+    <div>
+      <p class="eyebrow" data-t>Room code</p>
+      <div class="room-code" id="lCode">····</div>
+      <p class="note" id="lNet">Opening room…</p>
+    </div>
+    <div class="share">
+      <code id="lLink"></code>
+      <button class="ghost" id="lCopy" type="button">Copy link</button>
+    </div>
+    <p class="note" id="lCopyMsg" aria-live="polite"></p>
+    <div class="block">
+      <h3 id="lCount">Players</h3>
+      <ul class="plist" id="lPlayers"></ul>
+      <div class="set-row" id="lSet">
+        <label><span data-t>Modules on the bomb</span> <select class="input" id="lMods"><option value="2">2 (easy)</option><option value="3">3</option><option value="4">4 (hard)</option></select></label>
+        <label><span data-t>Time per bomb</span> <select class="input" id="lMins"><option value="3">3 minutes</option><option value="5">5 minutes</option><option value="7">7 minutes</option></select></label>
+        <label><span data-t>Strikes allowed</span> <select class="input" id="lStr"><option value="2">2</option><option value="3">3</option></select></label>
+        <label><span data-t>Turns as Defuser</span> <select class="input" id="lTurns"><option value="1">1 each</option><option value="2">2 each</option></select></label>
+      </div>
+      <div class="row" id="lHost" style="flex-direction: column; align-items: stretch;">
+        <button class="btn primary" id="lStart" type="button" data-t>Start game</button>
+      </div>
+      <p class="note" id="lNote"></p>
+    </div>
+    <div class="row"><button class="ghost" id="lRules" type="button" data-t>Rules</button><button class="ghost" id="lLeave" type="button" data-t>Leave room</button></div>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand">
+      <h1 data-t>Defuse</h1>
+      <p><span id="roundNo">Round 1</span> <span class="net" id="net"></span></p>
+    </div>
+    <div class="top-actions">
+      <button class="ghost" id="btnRules" type="button" data-t>Rules</button>
+      <button class="ghost" id="btnScores" type="button" data-t>Scores</button>
+      <button class="ghost" id="btnLeave" type="button" data-t>Leave</button>
+      <button class="ghost always" id="btnMenu" type="button" aria-label="Menu: rules, scores, leave" data-t>Menu</button>
+    </div>
+  </header>
+
+  <section class="people" id="people" aria-label="Players and scores"></section>
+  <section class="hud" id="hud" hidden></section>
+  <section class="stage" id="stage"></section>
+
+  <section class="act" id="act">
+    <div class="status" id="status"></div>
+    <div class="sub" id="sub"></div>
+    <div id="actMore"></div>
+  </section>
+
+  <details class="log" id="log">
+    <summary id="logLast">Game log</summary>
+    <ol id="logList" reversed></ol>
+  </details>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const MAX_PLAYERS = 8, MIN_PLAYERS = 2;
+const MODS = [2, 3, 4], MINS = [3, 5, 7], STRIKES = [2, 3], TURNS = [1, 2];
+
+/* ===== GENERATION & RULES (pure: no screen, no network) ===== */
+const WCOL = ['red', 'blue', 'yellow', 'black', 'white'];
+const BCOL = ['red', 'blue', 'yellow', 'white'];
+const BLAB = ['HOLD', 'PRESS', 'ABORT', 'DETONATE'];
+const STRIPS = ['blue', 'white', 'yellow', 'red'];
+const IND = ['FRK', 'CAR', 'SND', 'CLR', 'NSA', 'TRN'];
+const SCOL = ['red', 'blue', 'green', 'yellow'];
+const SYMS = ['★', '☆', '♠', '♣', '♥', '♦', '☀', '☾', '♫', '✂', '✈', '☎', '⚑', '✿', '☂', '⚓'];
+const WORDS = ['ABOUT', 'AFTER', 'AGAIN', 'BELOW', 'COULD', 'EVERY', 'FIRST', 'FOUND', 'GREAT', 'HOUSE', 'LARGE', 'LEARN', 'NEVER', 'OTHER', 'PLACE', 'PLANT', 'POINT', 'RIGHT', 'SMALL', 'SOUND', 'STILL', 'STUDY', 'THEIR', 'WATER', 'WORLD', 'WRITE'];
+const PAGES = ['wires', 'button', 'keypad', 'simon', 'pass'];
+const HEX = { red: '#E5372B', blue: '#2F6FE4', yellow: '#F2C230', black: '#1D1D1D', white: '#F2F2F2', green: '#2FBF5B' };
+
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const ri = (r, n) => Math.floor(r() * n);
+const pick = (r, a) => a[ri(r, a.length)];
+function sh(r, a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = ri(r, i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ---- the rules the manual prints (one object per module type; the manual and the bomb both come from these) ---- */
+function genWiresRules(r) {
+  const out = {};
+  for (let n = 3; n <= 6; n++) {
+    const list = [], used = {};
+    const want = n === 3 ? 2 : 3;
+    while (list.length < want) {
+      const k = pick(r, ['none', 'many', 'one', 'last', 'odd', 'vowel']);
+      const c = ['odd', 'vowel'].includes(k) ? '' : pick(r, WCOL);
+      if (used[k + c]) continue;
+      used[k + c] = 1;
+      list.push({ k, c, p: ri(r, n) });
+    }
+    out[n] = { list, def: ri(r, n) };
+  }
+  return out;
+}
+function genButtonRules(r) {
+  const list = [], used = {};
+  while (list.length < 4) {
+    const k = pick(r, ['colLabel', 'label', 'colour', 'bat', 'ind', 'colLabel']);
+    const cond = { k, c: pick(r, BCOL), l: pick(r, BLAB), n: 1 + ri(r, 3), name: pick(r, IND), lit: r() < 0.6 };
+    const key = k + (k === 'colLabel' ? cond.c + cond.l : k === 'label' ? cond.l : k === 'colour' ? cond.c : k === 'bat' ? cond.n : cond.name);
+    if (used[key]) continue;
+    used[key] = 1;
+    cond.act = list.length === 0 ? 'tap' : r() < 0.5 ? 'tap' : 'hold';
+    list.push(cond);
+  }
+  const digits = sh(r, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  const strip = {};
+  STRIPS.forEach((c, i) => { strip[c] = digits[i]; });
+  return { list, def: 'hold', strip };
+}
+function genKeypadRules(r) {
+  const cols = [];
+  for (let i = 0; i < 4; i++) cols.push(sh(r, SYMS).slice(0, 7));
+  return { cols };
+}
+function genSimonRules(r) {
+  const tabs = [0, 1, 2].map(() => {
+    let p = sh(r, SCOL);
+    while (p.every((c, i) => c === SCOL[i])) p = sh(r, SCOL); /* never "press the colour that flashed" for every colour */
+    const t = {}; SCOL.forEach((c, i) => { t[c] = p[i]; }); return t;
+  });
+  return { tabs };
+}
+function genPassRules() { return { words: WORDS.slice().sort() }; }
+
+/* ---- one bomb ---- */
+function genBomb(r, rules, opts) {
+  const letters = 'ABCDEFGHJKLMNPQRSTUVWXZ';
+  const L = () => letters[ri(r, letters.length)], D = () => String(ri(r, 10));
+  const serial = L() + L() + D() + L() + L() + D();
+  const bat = ri(r, 5);
+  const inds = sh(r, IND).slice(0, 3).map(n => ({ n, lit: r() < 0.55 }));
+  const types = sh(r, PAGES).slice(0, opts.mods);
+  const modules = types.map(t => genModule(r, t, rules, opts));
+  return { serial, bat, inds, modules };
+}
+function genModule(r, t, rules, opts) {
+  if (t === 'wires') {
+    const n = pick(r, [3, 4, 4, 5, 5, 6]);
+    const w = []; for (let i = 0; i < n; i++) w.push(pick(r, WCOL));
+    return { t, w, cut: w.map(() => false), done: false };
+  }
+  if (t === 'button') return { t, col: pick(r, BCOL), label: pick(r, BLAB), strip: pick(r, STRIPS), done: false };
+  if (t === 'keypad') {
+    let col = 0, four = [];
+    for (let tries = 0; tries < 60; tries++) {
+      col = ri(r, 4);
+      four = sh(r, rules.keypad.cols[col]).slice(0, 4);
+      if (rules.keypad.cols.every((c, i) => i === col || !four.every(s => c.includes(s)))) break;
+    }
+    return { t, col, syms: sh(r, four), pressed: [false, false, false, false], p: 0, done: false };
+  }
+  if (t === 'simon') {
+    const len = opts.mods >= 4 ? 4 : 3;
+    const seq = []; for (let i = 0; i < len; i++) seq.push(pick(r, SCOL));
+    return { t, seq, p: 0, done: false };
+  }
+  let ans = '', cols = [];
+  const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  for (let tries = 0; tries < 400; tries++) {
+    ans = pick(r, WORDS);
+    cols = ans.split('').map(ch => sh(r, [ch].concat(sh(r, abc.split('').filter(x => x !== ch)).slice(0, 5))));
+    if (WORDS.every(w => w === ans || !w.split('').every((x, i) => cols[i].includes(x)))) break;
+  }
+  return { t: 'pass', ans, cols, done: false };
+}
+function makeRound(seed, opts) {
+  const r = rng(seed);
+  const rules = { wires: genWiresRules(r), button: genButtonRules(r), keypad: genKeypadRules(r), simon: genSimonRules(r), pass: genPassRules() };
+  return { rules, bomb: genBomb(r, rules, opts) };
+}
+
+/* ---- what is correct (host side) ---- */
+function solveWires(R, m, bomb) {
+  const n = m.w.length, cfg = R[n];
+  const count = c => m.w.filter(x => x === c).length;
+  for (const q of cfg.list) {
+    if (q.k === 'none' && count(q.c) === 0) return q.p;
+    if (q.k === 'many' && count(q.c) > 1) return m.w.lastIndexOf(q.c);
+    if (q.k === 'one' && count(q.c) === 1) return m.w.indexOf(q.c);
+    if (q.k === 'last' && m.w[n - 1] === q.c) return q.p;
+    if (q.k === 'odd' && +bomb.serial[5] % 2 === 1) return q.p;
+    if (q.k === 'vowel' && /[AEIOU]/.test(bomb.serial)) return q.p;
+  }
+  return cfg.def;
+}
+function solveButton(R, m, bomb) {
+  for (const q of R.list) {
+    const ok = q.k === 'colLabel' ? m.col === q.c && m.label === q.l
+      : q.k === 'label' ? m.label === q.l
+      : q.k === 'colour' ? m.col === q.c
+      : q.k === 'bat' ? bomb.bat > q.n
+      : bomb.inds.some(i => i.n === q.name && i.lit === q.lit);
+    if (ok) return q.act === 'tap' ? { act: 'tap' } : { act: 'hold', digit: R.strip[m.strip] };
+  }
+  return { act: 'hold', digit: R.strip[m.strip] };
+}
+function keypadOrder(R, m) { return m.syms.map(s => R.cols[m.col].indexOf(s)).sort((a, b) => a - b); }
+
+/* one action by the Defuser → 'ok' (progress), 'strike', or 'noop'. Changes the module. */
+function applyAction(bomb, rules, strikes, mi, a) {
+  const m = bomb.modules[mi];
+  if (!m || m.done) return 'noop';
+  if (m.t === 'wires') {
+    const w = a.w | 0;
+    if (a.a !== 'cut' || w < 0 || w >= m.w.length || m.cut[w]) return 'noop';
+    m.cut[w] = true;
+    if (w === solveWires(rules.wires, m, bomb)) { m.done = true; return 'ok'; }
+    return 'strike';
+  }
+  if (m.t === 'button') {
+    if (a.a !== 'press') return 'noop';
+    const sol = solveButton(rules.button, m, bomb);
+    let good;
+    if (sol.act === 'tap') good = !a.held;
+    else { const ss = ('0' + (((a.sec | 0) % 60) + 60) % 60).slice(-2); good = !!a.held && ss.includes(String(sol.digit)); }
+    if (good) { m.done = true; return 'ok'; }
+    return 'strike';
+  }
+  if (m.t === 'keypad') {
+    const s = a.s | 0;
+    if (a.a !== 'sym' || s < 0 || s > 3 || m.pressed[s]) return 'noop';
+    const want = keypadOrder(rules.keypad, m)[m.p];
+    if (rules.keypad.cols[m.col].indexOf(m.syms[s]) === want) { m.pressed[s] = true; m.p++; if (m.p >= 4) m.done = true; return 'ok'; }
+    return 'strike';
+  }
+  if (m.t === 'simon') {
+    if (a.a !== 'pad' || !SCOL.includes(a.c)) return 'noop';
+    const want = rules.simon.tabs[Math.min(strikes, 2)][m.seq[m.p]];
+    if (a.c === want) { m.p++; if (m.p >= m.seq.length) m.done = true; return 'ok'; }
+    m.p = 0;
+    return 'strike';
+  }
+  if (m.t === 'pass') {
+    if (a.a !== 'submit') return 'noop';
+    if (String(a.word || '').toUpperCase() === m.ans) { m.done = true; return 'ok'; }
+    return 'strike';
+  }
+  return 'noop';
+}
+/* what the Defuser's screen is allowed to know about a module */
+function publicModule(m) {
+  if (m.t === 'wires') return { t: m.t, w: m.w, cut: m.cut, done: m.done };
+  if (m.t === 'button') return { t: m.t, col: m.col, label: m.label, strip: m.strip, done: m.done };
+  if (m.t === 'keypad') return { t: m.t, syms: m.syms, pressed: m.pressed, p: m.p, done: m.done };
+  if (m.t === 'simon') return { t: m.t, seq: m.seq, p: m.p, done: m.done };
+  return { t: m.t, cols: m.cols, done: m.done };
+}
+/* how the pages are dealt to the Experts: every page is held by someone, and nobody is left empty-handed */
+function dealPages(r, expertIds) {
+  const pages = sh(r, PAGES), out = {};
+  expertIds.forEach(id => { out[id] = []; });
+  if (!expertIds.length) return out;
+  if (expertIds.length <= pages.length) pages.forEach((p, i) => out[expertIds[i % expertIds.length]].push(p));
+  else expertIds.forEach((id, i) => out[id].push(pages[i % pages.length]));
+  return out;
+}
+/* ===== END GENERATION ===== */
+
+
+/* ================= helpers ================= */
+const LS = (() => { try { return window.localStorage; } catch (e) { return null; } })();
+const SS = (() => { try { return window.sessionStorage; } catch (e) { return null; } })();
+function getItem(st, k) { try { const v = st && st.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function setItem(st, k, v) { try { if (!st) return; if (v == null) st.removeItem(k); else st.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const rid = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function fixOpts(o) {
+  o = o || {};
+  return { mods: MODS.includes(+o.mods) ? +o.mods : 3, mins: MINS.includes(+o.mins) ? +o.mins : 5, strikes: STRIKES.includes(+o.strikes) ? +o.strikes : 3, turns: TURNS.includes(+o.turns) ? +o.turns : 1 };
+}
+
+/* Arabic: English text is the key. Anything missing simply shows in English. */
+const AR = {
+  "One of you sees the bomb. Everyone else holds the manual. Nobody can see the other side, so talk fast.": "واحد منكم يرى القنبلة، والباقي يحملون الدليل. لا أحد يرى شاشة الآخر، فتكلّموا بسرعة.",
+  "Your name": "اسمك", "Type your name": "اكتب اسمك", "Play with friends": "العب مع الأصدقاء",
+  "Create a room": "إنشاء غرفة", "Join room": "دخول الغرفة",
+  "2 to 8 players, each on their own phone. Needs at least 2: one Defuser and one Expert.": "من 2 إلى 8 لاعبين، كلٌّ على هاتفه. يلزم لاعبان على الأقل: مُفكِّك وخبير.",
+  "Rules": "القواعد", "Room code": "رمز الغرفة", "Modules on the bomb": "عدد الوحدات في القنبلة", "Time per bomb": "الوقت لكل قنبلة",
+  "Strikes allowed": "الأخطاء المسموحة", "Turns as Defuser": "أدوار المُفكِّك",
+  "2 (easy)": "2 (سهل)", "4 (hard)": "4 (صعب)", "3 minutes": "3 دقائق", "5 minutes": "5 دقائق", "7 minutes": "7 دقائق",
+  "1 each": "دور لكل لاعب", "2 each": "دوران لكل لاعب",
+  "Start game": "ابدأ اللعبة", "Leave room": "غادر الغرفة", "Leave": "مغادرة", "Scores": "النقاط", "Menu": "القائمة",
+  "Copy link": "نسخ الرابط", "Share link": "مشاركة الرابط", "Reopen your room {0}": "أعد فتح غرفتك {0}", "Room": "الغرفة",
+  "Opening room…": "جارٍ فتح الغرفة…", "Room open": "الغرفة مفتوحة", "Room open · backup link": "الغرفة مفتوحة · رابط احتياطي",
+  "Reopening room…": "إعادة فتح الغرفة…", "Reconnecting…": "جارٍ إعادة الاتصال…", "Connecting…": "جارٍ الاتصال…",
+  "Connected": "متصل", "Connected · backup link": "متصل · رابط احتياطي", "Lost the host. Reconnecting…": "انقطع الاتصال بالمضيف. جارٍ إعادة الاتصال…",
+  "Players ({0} of {1})": "اللاعبون ({0} من {1})", "Host": "المضيف", "Away": "غائب", "Remove": "إزالة", "(you)": "(أنت)", "Waiting": "في الانتظار",
+  "You need at least 2 players. Share the code with a friend.": "تحتاج لاعبين اثنين على الأقل. شارك الرمز مع صديق.",
+  "Everyone needs their own phone. The Defuser changes every round.": "كل لاعب يحتاج هاتفه. يتغيّر المُفكِّك كل جولة.",
+  "Waiting for the host to start. Everyone needs their own phone.": "بانتظار المضيف ليبدأ اللعب. كل لاعب يحتاج هاتفه.",
+  "Game over": "انتهت اللعبة", "Round {0} of {1}": "الجولة {0} من {1}", "Round {0}": "الجولة {0}",
+  "Start the clock": "ابدأ العدّ التنازلي", "Defuser": "المُفكِّك", "You": "أنت", "Expert": "خبير",
+  "Modules": "الوحدات", "Strikes": "الأخطاء", "Who holds which page": "من يحمل أي صفحة", "Your manual pages": "صفحات دليلك",
+  "Reading the bomb": "قراءة القنبلة",
+  "Wires": "الأسلاك", "Big button": "الزر الكبير", "Symbol keypad": "لوحة الرموز", "Colour pads": "الأزرار الملونة", "Letter lock": "قفل الحروف",
+  "You have no pages this round. Listen to the Defuser and help the others.": "ليس معك صفحات في هذه الجولة. استمع إلى المُفكِّك وساعد الآخرين.",
+  "Defused": "تم التفكيك", "Wire {0}": "السلك {0}", "Wires are counted from the top. Tap a wire, then cut it.": "تُعدّ الأسلاك من الأعلى. المس سلكاً ثم اقطعه.",
+  "Cut wire {0}": "اقطع السلك {0}",
+  "Tap it, or hold it down. A strip lights up while you hold.": "اضغط عليه سريعاً أو استمر بالضغط. يضيء شريط جانبي أثناء الضغط.",
+  "Watch the flashes, tell the Experts, press what they say.": "راقب الومضات، أخبر الخبراء، واضغط ما يقولونه.",
+  "Next letter": "الحرف التالي", "Previous letter": "الحرف السابق", "Submit": "إرسال",
+  "Serial number": "الرقم التسلسلي", "Batteries": "البطاريات", "Indicators (filled = lit)": "المؤشرات (الممتلئ = مضاء)",
+  "Show colour names": "إظهار أسماء الألوان", "Sound": "الصوت",
+  "You are the <span>Defuser</span>": "أنت <span>المُفكِّك</span>", "You are an <span>Expert</span>": "أنت <span>خبير</span>",
+  "You will see the bomb, but not the manual. Describe everything you see out loud. The Experts have the rules.": "سترى القنبلة لكن ليس الدليل. صِف كل ما تراه بصوت عالٍ. الخبراء يملكون القواعد.",
+  "Do not look at the Experts' screens. Tap the start button when everyone is ready: the clock starts at once.": "لا تنظر إلى شاشات الخبراء. اضغط زر البدء عندما يكون الجميع جاهزين: يبدأ العدّ فوراً.",
+  "{0} is the Defuser. You hold the pages below. Look them over now, and work out who else holds which page.": "{0} هو المُفكِّك. معك الصفحات أدناه. اطّلع عليها الآن واعرف من يحمل الصفحات الأخرى.",
+  "Next round": "الجولة التالية", "You join when the next game starts.": "ستنضم عند بدء اللعبة التالية.",
+  "Round skipped": "تم تخطي الجولة", "Bomb defused!": "تم إبطال القنبلة!", "BOOM!": "بوووم!",
+  "Nicely done, team.": "أحسنتم يا فريق.", "Too many strikes.": "أخطاء كثيرة.", "The clock ran out.": "انتهى الوقت.",
+  "Time left": "الوقت المتبقي", "Team points this round": "نقاط الفريق في هذه الجولة", "{0} gets {1} speed bonus points": "{0} يحصل على {1} نقطة سرعة",
+  "Team score": "نتيجة الفريق", "Top of the table: {0}": "في المقدمة: {0}", "Skip this round": "تخطَّ هذه الجولة",
+  "You are the Defuser": "أنت المُفكِّك", "Start the clock when everyone is ready.": "ابدأ العدّ عندما يكون الجميع جاهزين.",
+  "You are an Expert": "أنت خبير", "Waiting for {0} to start the clock.": "بانتظار {0} ليبدأ العدّ.",
+  "Watching this round": "تشاهد هذه الجولة",
+  "Describe what you see. Be precise.": "صِف ما تراه بدقة.", "Only cut, press or submit when the Experts agree.": "لا تقطع أو تضغط أو ترسل إلا عندما يتفق الخبراء.",
+  "Help {0} defuse it!": "ساعد {0} على تفكيكها!", "Ask what is on the bomb, then find the rule in your pages.": "اسأل عمّا على القنبلة، ثم ابحث عن القاعدة في صفحاتك.",
+  "Final scores": "النتائج النهائية", "Defused!": "تم التفكيك!", "Boom!": "انفجرت!", "Waiting for the host to continue.": "بانتظار المضيف للمتابعة.",
+  "The host starts the next game.": "المضيف يبدأ اللعبة التالية.", "New game": "لعبة جديدة", "Game log": "سجل اللعبة",
+  "How to <span>play</span>": "طريقة <span>اللعب</span>",
+  "A bomb-defusal game for a table of friends, each on their own phone.": "لعبة تفكيك قنابل لمجموعة أصدقاء، كلٌّ على هاتفه.",
+  "Two sides.": "جانبان.", "One player is the Defuser: they see the bomb but not the manual. Everyone else is an Expert: they hold pages of the manual but cannot see the bomb.": "لاعب واحد هو المُفكِّك: يرى القنبلة لكن لا يرى الدليل. الباقون خبراء: يحملون صفحات الدليل لكنهم لا يرون القنبلة.",
+  "Talk.": "تكلّموا.", "The Defuser describes what is on the bomb. The Experts find the matching rule and say what to do. No peeking at each other's screens!": "يصف المُفكِّك ما على القنبلة. يجد الخبراء القاعدة المناسبة ويقولون ماذا يفعل. ممنوع النظر إلى شاشات بعضكم!",
+  "Split manual.": "الدليل مقسوم.", "The pages are shared out between the Experts, so find out who holds the page you need. The rules change every round, so you cannot learn them by heart.": "تُوزَّع الصفحات بين الخبراء، فاعرفوا من يحمل الصفحة التي تحتاجونها. القواعد تتغيّر كل جولة، فلا يمكن حفظها.",
+  "Modules.": "الوحدات.", "Wires, a big button, a symbol keypad, colour pads and a letter lock. Defuse every one before the clock runs out.": "أسلاك، وزر كبير، ولوحة رموز، وأزرار ملونة، وقفل حروف. فكّكوها كلها قبل أن ينتهي الوقت.",
+  "Strikes.": "الأخطاء.", "Every mistake is a strike and makes the clock run faster. Too many strikes and the bomb blows.": "كل خطأ يُحتسب ويجعل الوقت أسرع. وإذا زادت الأخطاء تنفجر القنبلة.",
+  "Rotation.": "التناوب.", "Each round the next player becomes the Defuser.": "في كل جولة يصبح اللاعب التالي هو المُفكِّك.",
+  "Points.": "النقاط.", "Everyone scores for the team each round: 10 per module, 20 for defusing it, minus 5 per strike. The Defuser also earns up to 20 speed points.": "يكسب الجميع نقاطاً للفريق كل جولة: 10 لكل وحدة، و20 لتفكيك القنبلة، ناقص 5 لكل خطأ. ويكسب المُفكِّك حتى 20 نقطة سرعة إضافية.",
+  "Got it": "حسناً", "Close": "إغلاق", "Back to lobby": "العودة إلى الردهة", "Table": "نقاط", "scores": "الطاولة",
+  "Waiting to join: {0}.": "بانتظار الانضمام: {0}.", "{0} wins": "{0} فوز",
+  "Close the <span>room</span>?": "إغلاق <span>الغرفة</span>؟", "Leave the <span>room</span>?": "مغادرة <span>الغرفة</span>؟",
+  "This closes the room for everyone in it.": "سيؤدي هذا إلى إغلاق الغرفة للجميع.", "You can rejoin with the same code and name.": "يمكنك العودة بنفس الرمز والاسم.",
+  "Stay": "ابقَ", "Close room": "إغلاق الغرفة",
+  "Type your name first.": "اكتب اسمك أولاً.", "Couldn't load the connection tools. Check your internet and reload.": "تعذّر تحميل أدوات الاتصال. تحقّق من الإنترنت وأعد التحميل.",
+  "Room codes are 4 letters.": "رمز الغرفة من 4 أحرف.",
+  "Join my Defuse room. Code: {0}": "انضم إلى غرفتي في Defuse. الرمز: {0}", "Link selected. Copy it from here.": "تم تحديد الرابط. انسخه من هنا.",
+  "Link copied. Send it to your friends.": "تم نسخ الرابط. أرسله لأصدقائك.", "Back to the game": "العودة إلى اللعبة",
+  "Tap Join room to join room {0}.": "اضغط «دخول الغرفة» للانضمام إلى الغرفة {0}.",
+  "Type your name, then tap Join room to join room {0}.": "اكتب اسمك ثم اضغط «دخول الغرفة» للانضمام إلى الغرفة {0}.",
+  /* the manual */
+  "No {0} wires": "لا توجد أسلاك باللون {0}", "More than one {0} wire": "أكثر من سلك باللون {0}", "Exactly one {0} wire": "سلك واحد فقط باللون {0}",
+  "The last wire is {0}": "السلك الأخير باللون {0}", "The serial number ends in an odd digit": "الرقم التسلسلي ينتهي برقم فردي",
+  "The serial number has a vowel (A E I O U)": "الرقم التسلسلي فيه حرف علّة (A E I O U)",
+  "Cut the last {0} wire": "اقطع آخر سلك باللون {0}", "Cut that wire": "اقطع ذلك السلك", "Cut the {0} wire": "اقطع السلك {0}",
+  "{0} wires": "{0} أسلاك", "Otherwise": "غير ذلك",
+  "first": "الأول", "second": "الثاني", "third": "الثالث", "fourth": "الرابع", "fifth": "الخامس", "sixth": "السادس", "last": "الأخير",
+  "Looks like: a stack of coloured wires. Count them from the top.": "شكلها: أسلاك ملونة فوق بعضها. عُدّها من الأعلى.",
+  "Count the wires, then use that section. Go down the list: the first rule that fits is the one to follow.": "عُدّ الأسلاك ثم استخدم القسم المناسب. انزل في القائمة: أول قاعدة تنطبق هي التي تُتّبع.",
+  "The button is {0} and says {1}": "الزر لونه {0} ومكتوب عليه {1}", "The button says {0}": "مكتوب على الزر {0}", "The button is {0}": "لون الزر {0}",
+  "More than {0} batteries": "أكثر من {0} بطاريات", "A lit {0} indicator": "المؤشر {0} مضاء", "An unlit {0} indicator": "المؤشر {0} غير مضاء",
+  "Tap it: press and let go straight away": "اضغط ثم اترك فوراً", "Hold it down, then use the strip table": "استمر بالضغط ثم استخدم جدول الشريط",
+  "Looks like: one big round button with a word on it.": "شكله: زر دائري كبير عليه كلمة.",
+  "Go down the list: the first rule that fits is the one to follow.": "انزل في القائمة: أول قاعدة تنطبق هي التي تُتّبع.",
+  "Holding it down": "عند الاستمرار بالضغط",
+  "A coloured strip lights up beside the button while it is held. Find that colour below, then tell the Defuser to let go when the seconds on the clock show that digit (for example 4 fits 0:04, 1:14 and 2:43).": "يضيء شريط ملوّن بجانب الزر أثناء الضغط. ابحث عن لونه أدناه، ثم قل للمُفكِّك أن يترك الزر عندما تُظهر ثواني الساعة ذلك الرقم (مثلاً الرقم 4 يناسب 0:04 و 1:14 و 2:43).",
+  "Strip colour": "لون الشريط", "Digit": "الرقم",
+  "Column {0}": "العمود {0}", "Looks like: four buttons, each with a symbol.": "شكلها: أربعة أزرار على كل منها رمز.",
+  "Find the one column that contains all four symbols. The Defuser must press them in the order they appear in that column, top to bottom.": "ابحث عن العمود الوحيد الذي يحتوي الرموز الأربعة. على المُفكِّك أن يضغطها بنفس ترتيب ظهورها في ذلك العمود من الأعلى إلى الأسفل.",
+  "No strikes yet": "بلا أخطاء بعد", "1 strike": "خطأ واحد", "2 or more strikes": "خطآن أو أكثر", "Flashes": "يومض", "Press": "اضغط",
+  "Looks like: four big coloured pads that flash in a pattern.": "شكلها: أربعة أزرار ملونة كبيرة تومض بتسلسل.",
+  "The Defuser tells you the colours in the order they flash. For each one, tell them which pad to press. Use the table for the number of strikes right now. A wrong press starts the pattern again.": "يخبرك المُفكِّك بالألوان بترتيب ومضها. لكل لون قل له أي زر يضغط. استخدم الجدول المناسب لعدد الأخطاء الحالي. الضغطة الخاطئة تعيد التسلسل من البداية.",
+  "Looks like: five columns of letters, each with up and down buttons.": "شكله: خمسة أعمدة من الحروف، لكل عمود زرّا أعلى وأسفل.",
+  "The Defuser can scroll each column through six letters. Have them read out every column, then find the one word below that fits all five.": "يستطيع المُفكِّك تقليب كل عمود بين ستة حروف. اطلب منه قراءة كل عمود، ثم ابحث عن الكلمة الوحيدة أدناه التي تناسب الأعمدة الخمسة.",
+  "The Defuser reads these from the bomb: the serial number (6 characters), the number of batteries, and the indicators (each one is lit or unlit).": "يقرأ المُفكِّك هذه من القنبلة: الرقم التسلسلي (6 خانات)، وعدد البطاريات، والمؤشرات (كل مؤشر مضاء أو غير مضاء).",
+  "Vowels are A, E, I, O and U.": "حروف العلّة هي A وE وI وO وU.", "Odd digits are 1, 3, 5, 7 and 9.": "الأرقام الفردية هي 1 و3 و5 و7 و9.",
+  "After every strike the clock runs faster.": "بعد كل خطأ يصبح الوقت أسرع.",
+  "Talk, never show. The Defuser must not look at the Experts' screens, and Experts must not look at the bomb.": "تكلّموا ولا تُروا. على المُفكِّك ألا ينظر إلى شاشات الخبراء، وعلى الخبراء ألا ينظروا إلى القنبلة.",
+  "red": "أحمر", "blue": "أزرق", "yellow": "أصفر", "black": "أسود", "white": "أبيض", "green": "أخضر",
+  "HOLD": "امسك", "PRESS": "اضغط", "ABORT": "ألغِ", "DETONATE": "فجّر",
+  "Back to the bomb": "العودة إلى القنبلة", "Module {0}": "الوحدة {0}", "No batteries": "لا بطاريات", "Handle with care": "تعامل بحذر",
+  "Turn the bomb": "تدوير القنبلة", "Turn to the left side": "أدرها لترى الجانب الأيسر", "Turn to the right side": "أدرها لترى الجانب الأيمن",
+  "Tip it to see the top": "أمِلها لترى الأعلى", "Tip it to see the bottom": "أمِلها لترى الأسفل", "Front": "الأمام",
+  "Drag to turn the bomb: serial number on top, batteries on the sides, indicators underneath. Tap a module to work on it.": "اسحب لتدوير القنبلة: الرقم التسلسلي في الأعلى، والبطاريات على الجانبين، والمؤشرات في الأسفل. المس وحدة للعمل عليها.",
+  "Look": "المظهر", "Bomb desk": "طاولة القنبلة", "Army crate": "صندوق عسكري"
+};
+
+let LANG = getItem(LS, 'df-lang') || (/^ar/i.test(navigator.language || '') ? 'ar' : 'en');
+function tr(s) {
+  let t = (LANG === 'ar' && AR[s]) || s;
+  for (let i = 1; i < arguments.length; i++) t = t.split('{' + (i - 1) + '}').join(arguments[i]);
+  return t;
+}
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t], #lSet option').forEach(el => { if (!el.dataset.en) el.dataset.en = el.textContent; el.textContent = tr(el.dataset.en); });
+  document.querySelectorAll('[data-tp]').forEach(el => { if (!el.dataset.enp) el.dataset.enp = el.getAttribute('placeholder'); el.setAttribute('placeholder', tr(el.dataset.enp)); });
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
+  const look = document.documentElement.getAttribute('data-skin') || 'a';
+  document.querySelectorAll('[data-look]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.look === look)));
+}
+
+const me = (() => { let id = getItem(SS, 'df-id'); if (!id) { id = rid(); setItem(SS, 'df-id', id); } return id; })();
+let myName = getItem(LS, 'df-name') || '';
+const onlineOK = !/claude|anthropic/i.test(location.hostname) && location.protocol !== 'data:';
+
+let role = null;      // 'host' | 'guest' | null
+let roomCode = '';
+let S = null;         // full game state (host only)
+let V = null;         // what this screen shows
+let timer = null, token = 0;
+let pickFor = '', shownOver = null;
+let homeMsg = '', homeErr = false;
+let localEnd = 0, lastV = null;
+let loc = { key: '', sel: {}, pass: {}, tab: '', names: false, hold: null, zoom: null, rx: -14, ry: -20 };
+
+/* ================= game engine (runs on the host) ================= */
+function newPlayer(id, name) { return { id, name, bot: false, online: true, score: 0, wins: 0 }; }
+function idxOf(pid) { return S.players.findIndex(p => p.id === pid); }
+function addLog(t) { S.log.push(t); if (S.log.length > 80) S.log.shift(); }
+function watching() { return S.players.some(q => q.online); }
+
+function baseState(mode, opts) {
+  return { v: 1, mode, hostId: me, players: [], waiting: [], phase: 'lobby', opts: fixOpts(opts), game: 0, round: 0, rounds: 0, order: [],
+    defId: '', rules: null, bomb: null, pages: {}, strikes: 0, endsAt: 0, totalMs: 0, savedLeft: 0, defOff: 0, result: null, team: 0, log: [] };
+}
+function seatWaiting() {
+  while (S.waiting.length && S.players.length < MAX_PLAYERS) {
+    const w = S.waiting.shift();
+    const p = newPlayer(w.id, w.name); p.online = w.online !== false;
+    S.players.push(p);
+  }
+  S.waiting = S.waiting.slice(0, 20);
+}
+function newGame() {
+  seatWaiting();
+  S.game++;
+  S.players.forEach(p => { p.score = 0; });
+  S.order = shuffle(S.players.map(p => p.id));
+  S.rounds = S.order.length * S.opts.turns;
+  S.round = 0; S.team = 0;
+  addLog(`Game ${S.game}: ${S.order.length} players, ${S.rounds} round${S.rounds === 1 ? '' : 's'}.`);
+  startRound();
+}
+function pickDefuser() {
+  const n = S.order.length;
+  for (let k = 0; k < n; k++) { const id = S.order[(S.round + k) % n]; const p = S.players[idxOf(id)]; if (p && p.online) return id; }
+  return S.order[S.round % n];
+}
+function startRound() {
+  token++; clearTimeout(timer);
+  S.defId = pickDefuser();
+  const g = makeRound((Math.random() * 4294967296) >>> 0, S.opts);
+  S.rules = g.rules; S.bomb = g.bomb; S.strikes = 0; S.result = null; S.defOff = 0; S.endsAt = 0;
+  S.totalMs = S.opts.mins * 60000;
+  const experts = S.order.filter(id => id !== S.defId && idxOf(id) >= 0);
+  S.pages = dealPages(rng((Math.random() * 4294967296) >>> 0), experts);
+  S.phase = 'ready';
+  addLog(`Round ${S.round + 1}: ${S.players[idxOf(S.defId)].name} is the Defuser.`);
+  step();
+}
+function go() {
+  if (S.phase !== 'ready') return;
+  S.phase = 'play';
+  S.endsAt = Date.now() + S.totalMs;
+  S.defOff = 0;
+  step();
+}
+function schedule(fn, ms) {
+  clearTimeout(timer);
+  const t = token;
+  timer = setTimeout(() => { if (t === token) fn(); }, ms);
+}
+function tick() {
+  if (S.phase !== 'play') return;
+  const now = Date.now();
+  if (now >= S.endsAt) { end(false, 'time'); return; }
+  const d = S.players[idxOf(S.defId)];
+  if (!d || !d.online) {
+    if (!S.defOff) S.defOff = now;
+    else if (now - S.defOff > 20000) { skipRound('The Defuser left.'); return; }
+  } else S.defOff = 0;
+  schedule(tick, 400);
+}
+function step() {
+  changed();
+  if (S.phase === 'play') schedule(tick, 400);
+}
+function strike() {
+  S.strikes++;
+  if (S.strikes >= S.opts.strikes) { end(false, 'strikes'); return; }
+  const now = Date.now();
+  S.endsAt = now + (S.endsAt - now) / 1.25;
+  step();
+}
+function doMod(pid, data) {
+  if (S.phase !== 'play' || pid !== S.defId) return;
+  const mi = data.i | 0;
+  const res = applyAction(S.bomb, S.rules, S.strikes, mi, data);
+  if (res === 'noop') return;
+  if (res === 'strike') { strike(); return; }
+  if (S.bomb.modules.every(m => m.done)) { end(true); return; }
+  changed();
+}
+function end(won, why) {
+  if (S.phase !== 'play') return;
+  token++; clearTimeout(timer);
+  const left = won ? Math.max(0, S.endsAt - Date.now()) : 0;
+  const mods = S.bomb.modules;
+  const solved = mods.filter(m => m.done).length;
+  const pts = Math.max(0, solved * 10 + (won ? 20 : 0) - S.strikes * 5);
+  const bonus = won ? Math.round(left / S.totalMs * 20) : 0;
+  S.players.forEach(p => { if (S.order.includes(p.id)) p.score += pts; });
+  const d = S.players[idxOf(S.defId)];
+  if (d) d.score += bonus;
+  S.team += pts + bonus;
+  S.result = { won, why: why || '', solved, total: mods.length, strikes: S.strikes, left, pts, bonus, defName: d ? d.name : '', mods: mods.map(m => ({ t: m.t, done: m.done })) };
+  S.phase = 'result';
+  addLog(`Round ${S.round + 1}: ${won ? 'defused' : 'exploded'} (${solved}/${mods.length} modules, ${S.strikes} strike${S.strikes === 1 ? '' : 's'}), +${pts + bonus}.`);
+  step();
+}
+function skipRound(why) {
+  if (S.phase !== 'ready' && S.phase !== 'play') return;
+  token++; clearTimeout(timer);
+  const mods = S.bomb.modules;
+  S.result = { won: false, skipped: true, why: why || '', solved: mods.filter(m => m.done).length, total: mods.length, strikes: S.strikes, left: 0, pts: 0, bonus: 0, mods: mods.map(m => ({ t: m.t, done: m.done })) };
+  S.phase = 'result';
+  addLog(`Round ${S.round + 1} skipped.`);
+  step();
+}
+function next() {
+  if (S.phase !== 'result') return;
+  S.round++;
+  if (S.round >= S.rounds) finish(); else startRound();
+}
+function finish() {
+  S.phase = 'over';
+  const top = Math.max(...S.players.map(p => p.score));
+  S.players.forEach(p => { if (p.score === top) p.wins = (p.wins || 0) + 1; });
+  addLog(`Game over! Team score ${S.team}. ${S.players.filter(p => p.score === top).map(p => p.name).join(' and ')} top the table.`);
+  step();
+}
+
+function handleAct(pid, a, data) {
+  if (!S) return;
+  data = data || {};
+  const isHost = pid === S.hostId;
+  if (a === 'mod') { doMod(pid, data); return; }
+  if (a === 'go') { if (S.phase === 'ready' && (pid === S.defId || isHost)) go(); return; }
+  if (!isHost) return;
+  if (a === 'remove') {
+    if (S.phase !== 'lobby' || data.id === S.hostId) return;
+    const i = idxOf(data.id);
+    if (i < 0) return;
+    S.players.splice(i, 1);
+    conns.forEach(c => { if (c.pid === data.id) { try { c.send({ t: 'kicked' }); } catch (e) { /* gone */ } } });
+    changed();
+  } else if (a === 'settings') {
+    if (S.phase !== 'lobby') return;
+    S.opts = fixOpts(data);
+    changed();
+  } else if (a === 'start') {
+    if (S.phase !== 'lobby' || S.players.length < MIN_PLAYERS) return;
+    newGame();
+  } else if (a === 'next') {
+    if (S.phase === 'result') next();
+    else if (S.phase === 'over') newGame();
+  } else if (a === 'skip') {
+    skipRound('The host skipped this round.');
+  } else if (a === 'lobby') {
+    if (S.phase !== 'over') return;
+    seatWaiting();
+    S.phase = 'lobby';
+    changed();
+  }
+}
+
+/* the Defuser sees the bomb and never the rules; Experts see their own pages and never the bomb */
+function heldPages(pid) {
+  const own = (S.pages[pid] || []).slice();
+  if (!S.order.includes(pid) || pid === S.defId) return own;
+  PAGES.forEach(pg => {
+    if (own.includes(pg)) return;
+    const holders = Object.keys(S.pages).filter(id => S.pages[id].includes(pg));
+    if (holders.every(id => { const p = S.players[idxOf(id)]; return !p || !p.online; })) own.push(pg);
+  });
+  return own;
+}
+function viewFor(pid) {
+  const idx = idxOf(pid);
+  const inGame = S.phase !== 'lobby' && S.order.includes(pid) && idx >= 0;
+  const v = JSON.parse(JSON.stringify({ mode: S.mode, phase: S.phase, opts: S.opts, game: S.game, round: S.round, rounds: S.rounds, team: S.team,
+    log: S.log, hostId: S.hostId, waiting: S.waiting.map(w => w.name), result: S.result }));
+  v.me = idx;
+  v.players = S.players.map(p => ({ id: p.id, name: p.name, online: p.online, score: p.score, wins: p.wins || 0 }));
+  v.defId = S.defId;
+  const d = S.players[idxOf(S.defId)];
+  v.defName = d ? d.name : '';
+  v.role = !inGame ? 'spec' : pid === S.defId ? 'def' : 'exp';
+  v.maxStrikes = S.opts.strikes;
+  v.strikes = S.strikes;
+  v.total = S.bomb ? S.bomb.modules.length : 0;
+  v.solved = S.bomb ? S.bomb.modules.filter(m => m.done).length : 0;
+  v.left = S.phase === 'play' ? Math.max(0, S.endsAt - Date.now()) : S.phase === 'ready' ? S.totalMs : S.result ? S.result.left : 0;
+  if (S.phase === 'ready' || S.phase === 'play') {
+    v.holders = {};
+    Object.keys(S.pages).forEach(id => { const p = S.players[idxOf(id)]; if (p) S.pages[id].forEach(pg => { (v.holders[pg] = v.holders[pg] || []).push(p.name); }); });
+    if (v.role === 'def' && S.phase === 'play') v.bomb = { serial: S.bomb.serial, bat: S.bomb.bat, inds: S.bomb.inds, modules: S.bomb.modules.map(publicModule) };
+    if (v.role === 'exp') v.pages = heldPages(pid).map(id => ({ id, rules: S.rules[id] }));
+  }
+  return v;
+}
+
+/* Game Night: who placed where when a match ends (null while it is still going) */
+function nightRank() {
+  if (S.phase !== 'over') return null;
+  const d = [...new Set(S.players.map(p => p.score))].sort((a, b) => b - a);
+  return S.players.map(p => ({ name: p.name, bot: false, place: d.indexOf(p.score) }));
+}
+function changed() {
+  if (role === 'host') {
+    broadcast();
+    if (window.GN) GN.report(nightRank());
+    V = viewFor(me);
+    if (S.phase === 'play') S.savedLeft = Math.max(0, S.endsAt - Date.now());
+    if (!DEMO) setItem(LS, 'df-host', { code: roomCode, S });
+  }
+  render();
+}
+
+/* ================= networking (host-authoritative rooms) =================
+   A direct phone-to-phone link (PeerJS) is tried first. Public MQTT relays carry the same
+   messages as a backup when a network blocks the direct link. */
+const PEER_PREFIX = 'gamenight-defuse-room-';
+const RELAYS = [
+  ['wss://public.cloud.shiftr.io:443', { username: 'public', password: 'public' }],
+  ['wss://broker.hivemq.com:8884/mqtt', {}],
+  ['wss://broker.emqx.io:8084/mqtt', {}]
+];
+const RELAY_ROOT = 'gamenight-defuse-v1/';
+let peer = null, hostConn = null, link = null, everConnected = false;
+const conns = new Set(), relayConns = new Map();
+let stateSeq = 0, hostSess = '', lastState = { hs: null, sv: 0 };
+let fallbackTimer = 0, giveUpTimer = 0, retryTimer = 0, helloIv = 0, beatIv = 0, lastHostMsg = 0;
+const relay = { clients: [], seq: 0, sess: '', seen: new Map() };
+
+function netReady() { return typeof Peer !== 'undefined' || typeof mqtt !== 'undefined'; }
+let netWait = false;
+function waitNet(fn) { if (window.NET_DONE) return false; if (!netWait) { netWait = true; NET.then(() => { netWait = false; fn(); }); } return true; }
+function newCode() { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ'; let c = ''; for (let i = 0; i < 4; i++) c += a[Math.floor(Math.random() * a.length)]; return c; }
+function peerIdFor(code) { return PEER_PREFIX + code.toLowerCase(); }
+function roomTopic(rest) { return 'room/' + roomCode.toLowerCase() + '/' + rest; }
+let netText = '', netWarn = false;
+function setNet(text, warn) { netText = text || ''; netWarn = !!warn; renderNet(); }
+
+function relayStart(listen, onMsg) {
+  relayStop();
+  if (typeof mqtt === 'undefined') return;
+  relay.sess = Math.random().toString(36).slice(2, 8);
+  const topic = RELAY_ROOT + listen;
+  relay.clients = RELAYS.map(([url, o]) => {
+    let c;
+    try { c = mqtt.connect(url, Object.assign({}, o, { clientId: 'df-' + me + '-' + Math.random().toString(36).slice(2, 6), connectTimeout: 10000, reconnectPeriod: 4000, keepalive: 30 })); }
+    catch (e) { return null; }
+    c.on('connect', () => c.subscribe(topic));
+    c.on('message', (t, buf) => {
+      let env; try { env = JSON.parse(buf.toString()); } catch (e) { return; }
+      if (!env || !env.id || env.f === me || relay.seen.has(env.id)) return;
+      relay.seen.set(env.id, 1);
+      if (relay.seen.size > 600) relay.seen.delete(relay.seen.keys().next().value);
+      onMsg(env.m, String(env.f || ''));
+    });
+    c.on('error', () => {});
+    return c;
+  }).filter(Boolean);
+}
+function relaySend(to, m) {
+  const env = JSON.stringify({ f: me, id: me + '.' + relay.sess + '.' + (++relay.seq), m });
+  relay.clients.forEach(c => { if (c.connected) { try { c.publish(RELAY_ROOT + to, env); } catch (e) { /* skip */ } } });
+}
+function relayStop() {
+  relay.clients.forEach(c => { try { c.end(true); } catch (e) { /* skip */ } });
+  relay.clients = []; relay.seen.clear();
+}
+
+/* ---- host ---- */
+function broadcast() {
+  const sv = ++stateSeq;
+  conns.forEach(c => { if (c.open && c.pid) { try { c.send({ t: 'state', v: viewFor(c.pid), hs: hostSess, sv }); } catch (e) { /* dropped */ } } });
+}
+function startHostRelay() {
+  relayConns.clear();
+  relayStart(roomTopic('host'), (m, f) => {
+    if (role !== 'host' || !m || !f) return;
+    let c = relayConns.get(f);
+    if (!c) {
+      if (m.t !== 'hello') return;
+      c = { relay: true, from: f, pid: null, open: true, seen: 0, send: x => relaySend(roomTopic('g/' + f), x), close() { this.open = false; } };
+      relayConns.set(f, c);
+    }
+    c.seen = Date.now();
+    if (m.t !== 'ping') hostReceive(c, m);
+  });
+  clearInterval(beatIv);
+  /* every guest pings every 5s; anyone silent for 15-20s is treated as gone, and the computer covers their turns */
+  beatIv = setInterval(() => {
+    const now = Date.now();
+    relayConns.forEach((c, f) => { if (now - c.seen > 20000) { relayConns.delete(f); c.open = false; hostDrop(c); } });
+    conns.forEach(c => {
+      if (!c.relay && c.seen && now - c.seen > 15000) { try { c.close(); } catch (e) { /* skip */ } hostDrop(c); }
+      else { try { c.send({ t: 'ping' }); } catch (e) { /* skip */ } }
+    });
+  }, 5000);
+}
+function openHostPeer(attempt) {
+  attempt = attempt || 0;
+  if (typeof Peer === 'undefined') { setNet('Room open · backup link'); return; }
+  setNet('Opening room…', true);
+  peer = new Peer(peerIdFor(roomCode), { debug: 1 });
+  peer.on('open', () => setNet('Room open'));
+  peer.on('connection', c => {
+    c.on('data', m => hostReceive(c, m));
+    c.on('close', () => hostDrop(c));
+    c.on('error', () => hostDrop(c));
+  });
+  peer.on('disconnected', () => { setNet('Reconnecting…', true); setTimeout(() => { try { if (peer && !peer.destroyed) peer.reconnect(); } catch (e) { /* skip */ } }, 1500); });
+  peer.on('error', e => {
+    if (e.type === 'unavailable-id' && attempt < 12) {
+      setNet('Reopening room…', true);
+      try { peer.destroy(); } catch (x) { /* skip */ }
+      setTimeout(() => { if (role === 'host') openHostPeer(attempt + 1); }, 3000);
+    } else if (e.type !== 'peer-unavailable') setNet('Connection problem (' + e.type + ')', true);
+  });
+}
+function hostReceive(c, m) {
+  if (!m || typeof m !== 'object' || !S) return;
+  c.seen = Date.now();
+  if (m.t === 'ping') return;
+  if (m.t === 'away' && c.pid) {
+    conns.delete(c);
+    const p = S.players.find(x => x.id === c.pid);
+    if (p) p.online = false;
+    const w = S.waiting.find(x => x.id === c.pid);
+    if (w) w.online = false;
+    afterPresence();
+    return;
+  }
+  if (m.t === 'hello') {
+    const pid = String(m.cid || '').slice(0, 24);
+    if (!pid || pid === S.hostId) { try { c.close(); } catch (e) { /* skip */ } return; }
+    const name = String(m.name || '').trim().slice(0, 14) || 'Player';
+    c.pid = pid; conns.add(c);
+    let p = S.players.find(x => x.id === pid);
+    if (!p) {
+      p = S.players.find(x => !x.bot && !x.online && x.id !== S.hostId && x.name.toLowerCase() === name.toLowerCase());
+      if (p) p.id = pid;
+    }
+    if (p) { p.name = name; p.online = true; afterPresence(); return; }
+    const w = S.waiting.find(x => x.id === pid);
+    if (w) { w.name = name; w.online = true; changed(); return; }
+    if (S.phase === 'lobby') {
+      if (S.players.length < MAX_PLAYERS) S.players.push(newPlayer(pid, name, false));
+      else {
+        const b = S.players.map(x => x.bot).lastIndexOf(true);
+        if (b < 0) { try { c.send({ t: 'full' }); } catch (e) { /* skip */ } conns.delete(c); return; }
+        S.players[b] = newPlayer(pid, name, false);
+      }
+    } else S.waiting.push({ id: pid, name, online: true });
+    addLog(`${name} joined the room.`);
+    changed();
+    return;
+  }
+  if (m.t === 'bye' && c.pid) {
+    const i = idxOf(c.pid);
+    if (S.phase === 'lobby' && i >= 0) S.players.splice(i, 1);
+    S.waiting = S.waiting.filter(w => w.id !== c.pid);
+    conns.delete(c);
+    if (S.phase !== 'lobby' && i >= 0 && S.players[i] && S.players[i].id === c.pid) { S.players[i].online = false; afterPresence(); return; }
+    changed();
+    return;
+  }
+  if (m.t === 'act' && c.pid) handleAct(c.pid, String(m.act), m.data);
+}
+function hostDrop(c) {
+  if (!conns.has(c)) return;
+  conns.delete(c);
+  if (c.pid && ![...conns].some(x => x.pid === c.pid)) {
+    const p = S && S.players.find(x => x.id === c.pid);
+    if (p) p.online = false;
+    const w = S && S.waiting.find(x => x.id === c.pid);
+    if (w) w.online = false;
+    afterPresence();
+  }
+}
+function afterPresence() {
+  if (!S) return;
+  step();
+}
+function normalizeHost() {
+  S.players.forEach(p => { if (!p.bot) p.online = p.id === me; });
+  S.waiting.forEach(w => { w.online = false; });
+  token++; clearTimeout(timer);
+  if (S.phase !== 'lobby') step();
+}
+
+/* ---- guest ---- */
+function joinRoom(code) {
+  role = 'guest'; roomCode = code; V = null; everConnected = false; link = null; lastState = { hs: null, sv: 0 };
+  homeMsg = 'Connecting to room ' + code + '…'; homeErr = false;
+  render();
+  setNet('Connecting…', true);
+  relayStart(roomTopic('g/' + me), guestRelayMsg);
+  clearTimeout(fallbackTimer); fallbackTimer = setTimeout(useRelay, 4000);
+  clearTimeout(giveUpTimer);
+  giveUpTimer = setTimeout(() => {
+    if (role === 'guest' && !everConnected) leave(`Couldn't reach room ${code}. Check the code, and that the host still has the game open.`);
+  }, 25000);
+  clearInterval(beatIv);
+  beatIv = setInterval(() => {
+    if (role !== 'guest' || !link || !hostConn) return;
+    try { hostConn.send({ t: 'ping' }); } catch (e) { /* skip */ }
+    if (Date.now() - lastHostMsg > 16000) {
+      setNet('Lost the host. Reconnecting…', true);
+      if (link === 'relay') hostConn.send({ t: 'hello', cid: me, name: myName });
+      else { link = null; hostConn = null; lastHostMsg = Date.now(); retryLater(); useRelay(); }
+    }
+  }, 5000);
+  if (typeof Peer === 'undefined') { useRelay(); return; }
+  peer = new Peer({ debug: 1 });
+  peer.on('open', connectHost);
+  peer.on('disconnected', () => { setTimeout(() => { try { if (peer && !peer.destroyed) peer.reconnect(); } catch (e) { /* skip */ } }, 1500); });
+  peer.on('error', e => {
+    if (link === 'relay') return;
+    useRelay();
+    setNet(e.type === 'peer-unavailable' ? (everConnected ? 'Host not reachable. Retrying…' : 'Trying another way to reach the room…') : 'Connection problem. Retrying…', true);
+    retryLater();
+  });
+}
+function linked(how) {
+  everConnected = true; link = how; clearTimeout(giveUpTimer); lastHostMsg = Date.now();
+  setNet('Connected' + (how === 'relay' ? ' · backup link' : ''));
+  setItem(LS, 'df-guest', { code: roomCode });
+}
+function useRelay() {
+  if (role !== 'guest' || link === 'peer' || helloIv) return;
+  const hello = () => {
+    if (role !== 'guest' || link) { clearInterval(helloIv); helloIv = 0; return; }
+    relaySend(roomTopic('host'), { t: 'hello', cid: me, name: myName });
+  };
+  helloIv = setInterval(hello, 2000); hello();
+}
+function relayHostConn() { return { relay: true, open: true, send: m => relaySend(roomTopic('host'), m) }; }
+function guestRelayMsg(m) {
+  if (role !== 'guest' || !m) return;
+  lastHostMsg = Date.now();
+  if (m.t !== 'state' && m.t !== 'full' && m.t !== 'kicked' && m.t !== 'closed') return;
+  if (m.t === 'state' && link !== 'peer' && link !== 'relay') { hostConn = relayHostConn(); linked('relay'); }
+  else if (link === 'relay') setNet('Connected · backup link');
+  if (link === 'relay' || m.t !== 'state') guestMsg(m);
+}
+function guestMsg(m) {
+  if (!m) return;
+  if (m.t === 'full') { leave('That room is full. Rooms hold 8 players.'); return; }
+  if (m.t === 'kicked') { leave('The host removed you from the room.'); return; }
+  if (m.t === 'closed') { leave('The host closed the room.'); return; }
+  if (m.t !== 'state') return;
+  if (m.hs === lastState.hs && m.sv <= lastState.sv) return;
+  lastState = { hs: m.hs, sv: m.sv };
+  V = m.v;
+  render();
+}
+function connectHost() {
+  if (!peer || peer.destroyed || role !== 'guest') return;
+  const c = peer.connect(peerIdFor(roomCode), { reliable: true });
+  if (!link) hostConn = c;
+  c.on('open', () => { hostConn = c; c.send({ t: 'hello', cid: me, name: myName }); linked('peer'); });
+  c.on('data', m => { if (link === 'peer' && hostConn === c) { lastHostMsg = Date.now(); guestMsg(m); } });
+  c.on('close', () => {
+    if (role === 'guest' && hostConn === c) { link = null; hostConn = null; setNet('Lost the host. Reconnecting…', true); retryLater(); useRelay(); }
+  });
+}
+function retryLater() {
+  clearTimeout(retryTimer);
+  retryTimer = setTimeout(() => {
+    if (!peer || peer.destroyed || role !== 'guest') return;
+    if (peer.disconnected) { try { peer.reconnect(); } catch (e) { /* skip */ } setTimeout(connectHost, 1500); }
+    else connectHost();
+  }, 2500);
+}
+
+/* ---- shared ---- */
+function act(name, data) {
+  if (role === 'guest') { if (hostConn && hostConn.open) hostConn.send({ t: 'act', act: name, data }); }
+  else if (S) handleAct(me, name, data);
+}
+
+function leave(msg) {
+  if (role === 'guest' && hostConn && hostConn.open) { try { hostConn.send({ t: 'bye' }); } catch (e) { /* skip */ } }
+  if (role === 'host') conns.forEach(c => { try { c.send({ t: 'closed' }); } catch (e) { /* skip */ } });
+  token++; clearTimeout(timer);
+  clearTimeout(retryTimer); clearTimeout(fallbackTimer); clearTimeout(giveUpTimer); clearInterval(helloIv); clearInterval(beatIv); helloIv = 0;
+  const p = peer; setTimeout(() => { try { p && p.destroy(); } catch (e) { /* skip */ } }, 300);
+  setTimeout(relayStop, 300);
+  relayConns.clear(); conns.clear(); link = null; peer = null; hostConn = null;
+  if (role === 'host') setItem(LS, 'df-host', null);
+  if (role === 'guest') setItem(LS, 'df-guest', null);
+  role = null; S = null; V = null; roomCode = ''; pickFor = ''; shownOver = null;
+  homeMsg = msg || ''; homeErr = !!msg;
+  setNet('');
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  closeModal();
+  render();
+}
+
+
+/* ================= the manual ================= */
+const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'];
+const PNAME = { wires: 'Wires', button: 'Big button', keypad: 'Symbol keypad', simon: 'Colour pads', pass: 'Letter lock' };
+const chip = c => `<span class="sw" style="--c:${HEX[c]}"></span>${esc(tr(c))}`;
+const kw = t => `<span class="kw">${esc(tr(t))}</span>`;
+const ordw = (p, n) => tr(p === n - 1 ? 'last' : ORD[p]);
+
+function pageWires(R) {
+  const secs = [3, 4, 5, 6].map(n => {
+    const cfg = R[n];
+    const rows = cfg.list.map(q => {
+      const cond = q.k === 'none' ? tr('No {0} wires', chip(q.c))
+        : q.k === 'many' ? tr('More than one {0} wire', chip(q.c))
+        : q.k === 'one' ? tr('Exactly one {0} wire', chip(q.c))
+        : q.k === 'last' ? tr('The last wire is {0}', chip(q.c))
+        : q.k === 'odd' ? tr('The serial number ends in an odd digit')
+        : tr('The serial number has a vowel (A E I O U)');
+      const then = q.k === 'many' ? tr('Cut the last {0} wire', chip(q.c)) : q.k === 'one' ? tr('Cut that wire') : tr('Cut the {0} wire', ordw(q.p, n));
+      return `<li>${cond}<span class="then">${then}</span></li>`;
+    }).join('');
+    return `<h4>${tr('{0} wires', n)}</h4><ol>${rows}<li class="def">${tr('Otherwise')}: ${tr('Cut the {0} wire', ordw(cfg.def, n))}</li></ol>`;
+  }).join('');
+  return `<p class="look">${tr('Looks like: a stack of coloured wires. Count them from the top.')}</p><p>${tr('Count the wires, then use that section. Go down the list: the first rule that fits is the one to follow.')}</p>${secs}`;
+}
+function pageButton(R) {
+  const rows = R.list.map(q => {
+    const cond = q.k === 'colLabel' ? tr('The button is {0} and says {1}', chip(q.c), kw(q.l))
+      : q.k === 'label' ? tr('The button says {0}', kw(q.l))
+      : q.k === 'colour' ? tr('The button is {0}', chip(q.c))
+      : q.k === 'bat' ? tr('More than {0} batteries', q.n)
+      : q.lit ? tr('A lit {0} indicator', kw(q.name)) : tr('An unlit {0} indicator', kw(q.name));
+    return `<li>${cond}<span class="then">${q.act === 'tap' ? tr('Tap it: press and let go straight away') : tr('Hold it down, then use the strip table')}</span></li>`;
+  }).join('');
+  const strip = STRIPS.map(c => `<th>${chip(c)}</th>`).join(''), dig = STRIPS.map(c => `<td><b>${R.strip[c]}</b></td>`).join('');
+  return `<p class="look">${tr('Looks like: one big round button with a word on it.')}</p><p>${tr('Go down the list: the first rule that fits is the one to follow.')}</p>
+    <ol>${rows}<li class="def">${tr('Otherwise')}: ${tr('Hold it down, then use the strip table')}</li></ol>
+    <h4>${tr('Holding it down')}</h4><p>${tr('A coloured strip lights up beside the button while it is held. Find that colour below, then tell the Defuser to let go when the seconds on the clock show that digit (for example 4 fits 0:04, 1:14 and 2:43).')}</p>
+    <table><tr><th>${tr('Strip colour')}</th>${strip}</tr><tr><th>${tr('Digit')}</th>${dig}</tr></table>`;
+}
+function pageKeypad(R) {
+  const cols = R.cols.map((c, i) => `<div><small>${tr('Column {0}', i + 1)}</small>${c.map(s => `<span>${s}</span>`).join('<br>')}</div>`).join('');
+  return `<p class="look">${tr('Looks like: four buttons, each with a symbol.')}</p><p>${tr('Find the one column that contains all four symbols. The Defuser must press them in the order they appear in that column, top to bottom.')}</p><div class="cols">${cols}</div>`;
+}
+function pageSimon(R) {
+  const names = [tr('No strikes yet'), tr('1 strike'), tr('2 or more strikes')];
+  const tabs = R.tabs.map((t, i) => `<h4>${names[i]}</h4><table><tr><th>${tr('Flashes')}</th>${SCOL.map(c => `<td>${chip(c)}</td>`).join('')}</tr><tr><th>${tr('Press')}</th>${SCOL.map(c => `<td>${chip(t[c])}</td>`).join('')}</tr></table>`).join('');
+  return `<p class="look">${tr('Looks like: four big coloured pads that flash in a pattern.')}</p><p>${tr('The Defuser tells you the colours in the order they flash. For each one, tell them which pad to press. Use the table for the number of strikes right now. A wrong press starts the pattern again.')}</p>${tabs}`;
+}
+function pagePass(R) {
+  return `<p class="look">${tr('Looks like: five columns of letters, each with up and down buttons.')}</p><p>${tr('The Defuser can scroll each column through six letters. Have them read out every column, then find the one word below that fits all five.')}</p><div class="words">${R.words.map(w => `<div>${w}</div>`).join('')}</div>`;
+}
+function pageBasics() {
+  return `<p>${tr('The Defuser reads these from the bomb: the serial number (6 characters), the number of batteries, and the indicators (each one is lit or unlit).')}</p>
+    <ul><li>${tr('Vowels are A, E, I, O and U.')}</li><li>${tr('Odd digits are 1, 3, 5, 7 and 9.')}</li><li>${tr('After every strike the clock runs faster.')}</li><li>${tr('Talk, never show. The Defuser must not look at the Experts\' screens, and Experts must not look at the bomb.')}</li></ul>`;
+}
+const PAGEFN = { wires: pageWires, button: pageButton, keypad: pageKeypad, simon: pageSimon, pass: pagePass };
+
+/* ================= rendering ================= */
+function isHostRole() { return role === 'host'; }
+function setHTML(el, html) { if (el._h === html) return false; el.innerHTML = html; el._h = html; return true; }
+function render() {
+  const screen = !role || (role === 'guest' && !V) ? 'home' : V && V.phase === 'lobby' ? 'lobby' : 'game';
+  if (V !== lastV) { lastV = V; localEnd = V && V.phase === 'play' ? Date.now() + V.left : 0; }
+  applyLang();
+  if (screen !== 'game') { document.title = tr('Defuse') + ' · Game Night'; if (screen === 'home' && wakeLock) { try { wakeLock.release(); } catch (e) { /* skip */ } wakeLock = null; } }
+  $('home').hidden = screen !== 'home';
+  $('lobby').hidden = screen !== 'lobby';
+  $('app').hidden = screen !== 'game';
+  if (screen === 'home') renderHome();
+  else if (screen === 'lobby') renderLobby();
+  else renderGame();
+}
+function renderNet() {
+  const el = $('net');
+  el.textContent = role === 'host' || role === 'guest' ? `· ${tr('Room')} ${roomCode} · ${tr(netText)}` : '';
+  el.className = 'net' + (netWarn ? ' warn' : '');
+  $('lNet').textContent = netText ? tr(netText) : ' ';
+}
+function renderHome() {
+  if (document.activeElement !== $('hName')) $('hName').value = myName;
+  $('onlineBox').hidden = !onlineOK;
+  $('onlineNote').hidden = onlineOK;
+  const savedHost = getItem(LS, 'df-host');
+  $('hReopen').hidden = !(savedHost && savedHost.code && role !== 'guest');
+  if (savedHost && savedHost.code) $('hReopen').textContent = tr('Reopen your room {0}', savedHost.code);
+  $('hCreate').disabled = $('hJoin').disabled = role === 'guest';
+  const m = $('homeMsg');
+  m.textContent = homeMsg; m.className = 'msg' + (homeErr ? ' err' : '');
+}
+function shareLink() { return location.origin + location.pathname + '#' + roomCode; }
+function renderLobby() {
+  renderNet();
+  $('lCode').textContent = roomCode;
+  $('lLink').textContent = shareLink();
+  $('lCopy').textContent = navigator.share ? tr('Share link') : tr('Copy link');
+  const host = role === 'host';
+  const n = V.players.length;
+  $('lCount').textContent = tr('Players ({0} of {1})', n, MAX_PLAYERS);
+  $('lPlayers').innerHTML = V.players.map(p => {
+    const dot = p.online ? '' : 'off';
+    const tag = p.id === V.hostId ? tr('Host') : p.online ? '' : tr('Away');
+    const rm = host && p.id !== V.hostId ? `<button class="x" type="button" data-remove="${esc(p.id)}" aria-label="${esc(tr('Remove'))} ${esc(p.name)}">${tr('Remove')}</button>` : '';
+    return `<li><span class="dot ${dot}" aria-hidden="true"></span><span class="nm">${esc(p.name)}${p.id === me ? ' ' + tr('(you)') : ''}</span><span class="note">${tag}</span>${rm}</li>`;
+  }).join('') + (V.waiting.length ? `<li><span class="nm note">${tr('Waiting')}: ${esc(V.waiting.join(', '))}</span></li>` : '');
+  $('lMods').value = String(V.opts.mods); $('lMins').value = String(V.opts.mins); $('lStr').value = String(V.opts.strikes); $('lTurns').value = String(V.opts.turns);
+  ['lMods', 'lMins', 'lStr', 'lTurns'].forEach(id => { $(id).disabled = !host; });
+  $('lHost').hidden = !host;
+  $('lStart').disabled = n < MIN_PLAYERS;
+  $('lNote').textContent = host
+    ? (n < MIN_PLAYERS ? tr('You need at least 2 players. Share the code with a friend.') : tr('Everyone needs their own phone. The Defuser changes every round.'))
+    : tr('Waiting for the host to start. Everyone needs their own phone.');
+}
+
+let lastKey = '', lastStrikes = 0, shownRes = '', wakeLock = null, lastSec = -1;
+function renderGame() {
+  if (!V) return;
+  renderNet();
+  const key = V.game + '-' + V.round;
+  if (loc.key !== key) loc = { key, sel: {}, pass: {}, tab: '', names: loc.names, hold: null, zoom: null, rx: DEF_RX, ry: DEF_RY };
+  if (V.phase !== 'over' && $('sheet').dataset.kind === 'results') closeModal();
+  $('roundNo').textContent = V.phase === 'over' ? tr('Game over') : tr('Round {0} of {1}', Math.min(V.round + 1, V.rounds), V.rounds);
+  /* feedback: a strike, a result */
+  if (lastKey === key && V.strikes > lastStrikes && V.phase === 'play') {
+    const app = $('app'); app.classList.remove('zap'); void app.offsetWidth; app.classList.add('zap');
+    try { navigator.vibrate && navigator.vibrate([90, 40, 90]); } catch (e) { /* not supported */ }
+    if (V.role === 'def') beep(120, .35, 'sawtooth', .09);
+  }
+  if (V.phase === 'result' && shownRes !== key) {
+    shownRes = key;
+    if (V.role === 'def' && V.result) { if (V.result.won) { beep(660, .12, 'square', .05); setTimeout(() => beep(880, .2, 'square', .05), 140); } else if (!V.result.skipped) beep(60, .9, 'sawtooth', .12); }
+  }
+  lastKey = key; lastStrikes = V.strikes;
+  renderPeople();
+  renderHud();
+  renderStage();
+  renderAct();
+  renderLog();
+  document.title = V.phase === 'ready' && V.role === 'def' ? tr('Start the clock') + ' · ' + tr('Defuse') : tr('Defuse') + ' · Game Night';
+  keepAwake();
+  if (V.phase === 'over' && shownOver !== V.game) {
+    shownOver = V.game;
+    setTimeout(() => { if (V && V.phase === 'over' && $('modal').hidden) openResults(); }, 3200);
+  }
+}
+function renderPeople() {
+  const live = V.phase === 'ready' || V.phase === 'play';
+  $('people').innerHTML = V.players.map((p, i) => {
+    const t = !p.online ? tr('Away') : live ? (p.id === V.defId ? tr('Defuser') : i === V.me ? tr('You') : tr('Expert')) : i === V.me ? tr('You') : '';
+    return `<div class="who${live && p.id === V.defId ? ' done' : ''}${i === V.me ? ' me' : ''}"><span class="n">${esc(p.name)}</span><span class="s">${p.score}</span><span class="t">${t || '&nbsp;'}</span></div>`;
+  }).join('');
+}
+function renderHud() {
+  const show = V.phase === 'ready' || V.phase === 'play' || V.phase === 'result';
+  /* the Defuser looking at the whole bomb reads the clock off the bomb itself; zoomed in, the bar comes back */
+  $('hud').hidden = !show || (V.phase === 'play' && V.role === 'def' && loc.zoom == null);
+  if (!show) return;
+  const strikes = Array.from({ length: V.maxStrikes }, (_, i) => `<i class="${i < V.strikes ? 'on' : ''}">✕</i>`).join('');
+  setHTML($('hud'), `<div class="lcd" id="clock">0:00</div><div class="hud-mid"><span>${tr('Modules')}</span><b>${V.solved}/${V.total}</b></div><div class="strikes" role="img" aria-label="${esc(tr('Strikes'))}: ${V.strikes}/${V.maxStrikes}">${strikes}</div>`);
+  drawClock();
+}
+function drawClock() {
+  const el = $('clock');
+  if (!el || !V) return;
+  const live = V.phase === 'play';
+  const ms = live ? Math.max(0, localEnd - Date.now()) : V.left;
+  const s = Math.ceil(ms / 1000);
+  el.textContent = Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+  document.querySelectorAll('.mini-lcd').forEach(x => { x.textContent = el.textContent; });
+  el.classList.toggle('low', live && s <= 30);
+  el.classList.toggle('off', !live);
+  if (live && s !== lastSec) { lastSec = s; if (V.role === 'def' && getItem(LS, 'df-sound') !== false) beep(s <= 10 ? 1100 : 820, .05, 'square', .02); }
+}
+setInterval(drawClock, 250);
+
+function holdersHTML() {
+  const h = V.holders || {};
+  if (new Set(PAGES.flatMap(p => h[p] || [])).size <= 1) return '';
+  const rows = PAGES.filter(p => h[p]).map(p => `<span><b>${tr(PNAME[p])}</b> · ${esc(h[p].join(', '))}</span>`).join('');
+  return rows ? `<div class="holders" aria-label="${esc(tr('Who holds which page'))}">${rows}</div>` : '';
+}
+function manualHTML() {
+  const pages = V.pages || [];
+  if (!pages.length) return `<div class="card"><p>${tr('You have no pages this round. Listen to the Defuser and help the others.')}</p></div>`;
+  const tabs = pages.map(p => p.id).concat('basics');
+  if (!tabs.includes(loc.tab)) loc.tab = tabs[0];
+  const chips = tabs.map(id => `<button class="ghost" type="button" data-act="tab" data-id="${id}" aria-pressed="${id === loc.tab}">${tr(id === 'basics' ? 'Reading the bomb' : PNAME[id])}</button>`).join('');
+  const pg = pages.find(p => p.id === loc.tab);
+  const body = pg ? PAGEFN[pg.id](pg.rules) : pageBasics();
+  return `<div class="tabs" role="group" aria-label="${esc(tr('Your manual pages'))}">${chips}</div><article class="page"><h3>${tr(pg ? PNAME[pg.id] : 'Reading the bomb')}</h3>${body}</article>`;
+}
+
+/* ---- the bomb (Defuser) ---- */
+const LET = 'ABCDE';
+const DEF_RX = -14, DEF_RY = -20;   /* the resting view: a little from above and from the right */
+function modHTML(m, mi, thumb) {
+  const head = `<div class="mh"><b>${LET[mi]}</b>${m.done ? `<span class="ok">✓ ${tr('Defused')}</span>` : ''}</div>`;
+  let body = '';
+  if (m.t === 'wires') {
+    const sel = thumb ? null : loc.sel[mi];
+    body = `<div class="wires">${m.w.map((c, i) => `<button type="button" class="wire${m.cut[i] ? ' cut' : ''}${sel === i ? ' sel' : ''}" data-act="wsel" data-m="${mi}" data-i="${i}" style="--wc:${HEX[c]}" aria-label="${esc(tr('Wire {0}', i + 1))}: ${esc(tr(c))}"${m.cut[i] ? ' disabled' : ''}><span class="wl"></span><span class="wn">${esc(tr(c))}</span></button>`).join('')}</div>
+      <p class="mnote">${tr('Wires are counted from the top. Tap a wire, then cut it.')}</p>
+      ${sel != null ? `<button class="btn primary" type="button" data-act="wcut" data-m="${mi}">✂ ${tr('Cut wire {0}', sel + 1)}</button>` : ''}`;
+  } else if (m.t === 'button') {
+    const dark = ['blue', 'red'].includes(m.col);
+    body = `<div class="btnmod"><button type="button" class="bigbtn" data-act="bhold" data-m="${mi}" style="--bc:${HEX[m.col]};--bt:${dark ? '#fff' : '#111'}" aria-label="${esc(tr(m.col))}: ${esc(tr(m.label))}">${esc(tr(m.label))}</button><div class="strip" style="--sc:${HEX[m.strip]}" data-strip="${m.strip}"></div></div>
+      <p class="mnote">${tr('Tap it, or hold it down. A strip lights up while you hold.')}</p>`;
+  } else if (m.t === 'keypad') {
+    body = `<div class="keys">${m.syms.map((s, i) => `<button type="button" class="sym${m.pressed[i] ? ' on' : ''}" data-act="sym" data-m="${mi}" data-s="${i}"${m.pressed[i] ? ' disabled' : ''}>${s}</button>`).join('')}</div>`;
+  } else if (m.t === 'simon') {
+    body = `<div class="simon" data-simon="${mi}">${SCOL.map(c => `<button type="button" class="pad" data-act="pad" data-m="${mi}" data-c="${c}" style="--pc:${HEX[c]}" aria-label="${esc(tr(c))}"></button>`).join('')}</div>
+      <div class="pips">${m.seq.map((_, i) => `<i class="${i < m.p ? 'on' : ''}"></i>`).join('')}</div><p class="mnote">${tr('Watch the flashes, tell the Experts, press what they say.')}</p>`;
+  } else {
+    const cur = loc.pass[mi] || (loc.pass[mi] = [0, 0, 0, 0, 0]);
+    body = `<div class="pcols">${m.cols.map((c, j) => `<div class="pcol"><button type="button" data-act="pup" data-m="${mi}" data-j="${j}" aria-label="${esc(tr('Next letter'))}">▲</button><div class="pl">${c[cur[j]]}</div><button type="button" data-act="pdn" data-m="${mi}" data-j="${j}" aria-label="${esc(tr('Previous letter'))}">▼</button></div>`).join('')}</div>
+      <button class="btn primary" type="button" data-act="psub" data-m="${mi}">${tr('Submit')}</button>`;
+  }
+  if (thumb) return `<div class="mod">${body}</div>`;
+  return `<div class="mod${m.done ? ' done' : ''}" data-mod="${mi}">${head}${body}</div>`;
+}
+/* The bomb is one 3D case. Front: the timer and up to five module slots. Top: the serial sticker.
+   Sides: batteries. Underneath: the indicators. Drag (or the arrows) to turn it; tap a slot to zoom in. */
+function bombHTML() {
+  const B = V.bomb;
+  if (!B) return '';
+  const sound = getItem(LS, 'df-sound') !== false;
+  const bar = `<div class="namesrow"><label><input type="checkbox" data-act="names"${loc.names ? ' checked' : ''}> ${tr('Show colour names')}</label><label><input type="checkbox" data-act="sound"${sound ? ' checked' : ''}> ${tr('Sound')}</label></div>`;
+  if (loc.zoom != null && B.modules[loc.zoom]) {
+    const mi = loc.zoom;
+    return `${bar}<div class="zoom-panel${loc.names ? ' names' : ''}" id="zoomPanel"><div class="zoom-bar"><button class="ghost" type="button" data-act="unzoom">◀ ${tr('Back to the bomb')}</button><span class="zl">${tr('Module {0}', LET[mi])}</span></div>${modHTML(B.modules[mi], mi)}</div>`;
+  }
+  const slots = [`<div class="slot timer" aria-hidden="true"><div class="mini-lcd">0:00</div><div class="mini-strikes">${Array.from({ length: V.maxStrikes }, (_, i) => `<i class="${i < V.strikes ? 'on' : ''}"></i>`).join('')}</div></div>`];
+  for (let k = 0; k < 5; k++) {
+    const m = B.modules[k];
+    if (!m) { slots.push('<div class="slot empty" aria-hidden="true"></div>'); continue; }
+    slots.push(`<div class="slot" role="button" tabindex="0" data-act="zoom" data-m="${k}" aria-label="${esc(tr('Module {0}', LET[k]))}${m.done ? ', ' + esc(tr('Defused')) : ''}"><span class="sl">${LET[k]}</span><i class="led${m.done ? ' on' : ''}"></i><div class="thumb" inert aria-hidden="true"><div class="thumb-in">${modHTML(m, k, true)}</div></div></div>`);
+  }
+  const half = Math.ceil(B.bat / 2);
+  const bats = n => n ? Array.from({ length: n }, () => '<span class="battery"></span>').join('') : `<span class="nobat">${tr('No batteries')}</span>`;
+  const inds = B.inds.map(i => `<span class="ind${i.lit ? ' lit' : ''}">${i.n}</span>`).join('');
+  return `${bar}<div class="stage3d" id="stage3d"><div class="case" id="case" style="--rx:${loc.rx}deg;--ry:${loc.ry}deg">
+      <div class="face f-front"><div class="slots${loc.names ? ' names' : ''}">${slots.join('')}</div></div>
+      <div class="face f-back"><div class="stencil">DEFUSE<small>${tr('Handle with care')}</small></div></div>
+      <div class="face f-top"><div class="sticker"><small>${tr('Serial number')}</small><b>${B.serial}</b></div></div>
+      <div class="face f-bottom"><div class="inds">${inds}</div></div>
+      <div class="face f-left"><div class="bats">${bats(half)}</div></div>
+      <div class="face f-right"><div class="bats">${bats(B.bat - half)}</div></div>
+    </div></div>
+    <div class="rotbar" role="group" aria-label="${esc(tr('Turn the bomb'))}">
+      <button class="ghost" type="button" data-act="rot" data-d="l" aria-label="${esc(tr('Turn to the left side'))}">◀</button>
+      <button class="ghost" type="button" data-act="rot" data-d="u" aria-label="${esc(tr('Tip it to see the top'))}">▲</button>
+      <button class="ghost" type="button" data-act="rot" data-d="0">${tr('Front')}</button>
+      <button class="ghost" type="button" data-act="rot" data-d="d" aria-label="${esc(tr('Tip it to see the bottom'))}">▼</button>
+      <button class="ghost" type="button" data-act="rot" data-d="r" aria-label="${esc(tr('Turn to the right side'))}">▶</button>
+    </div>
+    <p class="mnote center">${tr('Drag to turn the bomb: serial number on top, batteries on the sides, indicators underneath. Tap a module to work on it.')}</p>`;
+}
+/* the case is sized from the space available: three square slots across, two down */
+function sizeBomb() {
+  const w = $('stage3d');
+  if (!w) return;
+  const cw = Math.max(240, Math.min($('stage').clientWidth - 30, 500) * 0.86);
+  const pad = 12, gap = 8, slot = (cw - 2 * pad - 2 * gap) / 3, ch = 2 * slot + 2 * pad + gap, cd = Math.round(cw * 0.32);
+  [['--cw', cw + 'px'], ['--ch', ch + 'px'], ['--cd', cd + 'px'], ['--slot', slot + 'px'], ['--ts', slot / 280]].forEach(([k, v]) => w.style.setProperty(k, v));
+}
+window.addEventListener('resize', sizeBomb);
+function rotate(d) {
+  let rx = Math.round(loc.rx / 90) * 90, ry = Math.round(loc.ry / 90) * 90;
+  if (d === 'l') ry += 90; else if (d === 'r') ry -= 90;
+  else if (d === 'u') rx = Math.max(-90, rx - 90); else if (d === 'd') rx = Math.min(90, rx + 90);
+  else { rx = DEF_RX; ry = DEF_RY; }
+  loc.rx = rx; loc.ry = ry;
+  const c = $('case');
+  if (c) { c.classList.add('anim'); c.style.setProperty('--rx', rx + 'deg'); c.style.setProperty('--ry', ry + 'deg'); }
+}
+
+function readyHTML() {
+  if (V.role === 'def') return `<div class="card"><span class="tagrole">${tr('Round {0}', V.round + 1)}</span><h2>${tr('You are the <span>Defuser</span>', '')}</h2>
+    <p>${tr('You will see the bomb, but not the manual. Describe everything you see out loud. The Experts have the rules.')}</p>
+    <p>${tr('Do not look at the Experts\' screens. Tap the start button when everyone is ready: the clock starts at once.')}</p></div>${holdersHTML()}`;
+  if (V.role === 'exp') return `<div class="card"><span class="tagrole">${tr('Round {0}', V.round + 1)}</span><h2>${tr('You are an <span>Expert</span>', '')}</h2>
+    <p>${tr('{0} is the Defuser. You hold the pages below. Look them over now, and work out who else holds which page.', esc(V.defName))}</p></div>${holdersHTML()}${manualHTML()}`;
+  return `<div class="card"><h2>${tr('Next round')}</h2><p>${tr('You join when the next game starts.')}</p></div>`;
+}
+function resultHTML() {
+  const r = V.result;
+  if (!r) return '';
+  const head = r.skipped ? tr('Round skipped') : r.won ? tr('Bomb defused!') : tr('BOOM!');
+  const why = r.skipped ? '' : r.won ? tr('Nicely done, team.') : r.why === 'strikes' ? tr('Too many strikes.') : tr('The clock ran out.');
+  const mods = r.mods.map(m => `<li><span>${tr(PNAME[m.t])}</span><span class="${m.done ? 'y' : 'n'}">${m.done ? '✓' : '✕'}</span></li>`).join('');
+  return `<div class="card res ${r.won ? 'win' : 'lose'}"><h2>${head}</h2><p>${why}</p>
+    <div class="chips"><span>${tr('Modules')} ${r.solved}/${r.total}</span><span>${tr('Strikes')} ${r.strikes}</span>${r.won ? `<span>${tr('Time left')} ${Math.floor(Math.ceil(r.left / 1000) / 60)}:${('0' + Math.ceil(r.left / 1000) % 60).slice(-2)}</span>` : ''}</div>
+    <ul class="mlist">${mods}</ul>
+    <div class="big-pts">+${r.pts + r.bonus}</div><p>${tr('Team points this round')}${r.bonus ? ' · ' + tr('{0} gets {1} speed bonus points', esc(r.defName), r.bonus) : ''}</p></div>`;
+}
+function overHTML() {
+  const top = Math.max(...V.players.map(p => p.score));
+  const w = V.players.filter(p => p.score === top);
+  return `<div class="card res win"><h2>${tr('Game over')}</h2><p>${tr('Team score')}</p><div class="big-pts">${V.team}</div><p>${tr('Top of the table: {0}', esc(w.map(p => p.name).join(' & ')))}</p></div>`;
+}
+function renderStage() {
+  const ph = V.phase;
+  const html = ph === 'ready' ? readyHTML() : ph === 'play' ? (V.role === 'def' ? bombHTML() : V.role === 'exp' ? holdersHTML() + manualHTML() : `<div class="card"><p>${tr('Watching this round')}</p></div>`) : ph === 'result' ? resultHTML() : ph === 'over' ? overHTML() : '';
+  const pk = V.game + '-' + V.round + '-' + ph;
+  if (pk !== lastPK) { lastPK = pk; $('stage').scrollTop = 0; }
+  setHTML($('stage'), html);
+  sizeBomb();
+  /* zoom: the module grows out of its slot on the bomb */
+  const zp = $('zoomPanel');
+  if (loc.anim && zp && loc.from) {
+    const to = zp.getBoundingClientRect(), f = loc.from;
+    zp.style.transformOrigin = '0 0';
+    zp.style.transition = 'none';
+    zp.style.transform = `translate(${f.left - to.left}px, ${f.top - to.top}px) scale(${f.width / to.width}, ${f.height / to.height})`;
+    zp.style.opacity = '.35';
+    void zp.offsetWidth;
+    zp.style.transition = 'transform .38s cubic-bezier(.2, .8, .2, 1), opacity .25s';
+    zp.style.transform = ''; zp.style.opacity = '';
+  }
+  loc.anim = false;
+  if (loc.pop && $('stage3d')) { $('stage3d').classList.add('pop'); }
+  loc.pop = false;
+}
+let lastPK = '';
+
+function renderAct() {
+  const host = isHostRole();
+  const ph = V.phase;
+  let status = '', sub = '', more = '';
+  const skip = host && (ph === 'ready' || ph === 'play') ? `<button class="ghost" type="button" id="aSkip">${tr('Skip this round')}</button>` : '';
+  if (ph === 'ready') {
+    if (V.role === 'def') { status = tr('You are the Defuser'); sub = tr('Start the clock when everyone is ready.'); more = `<div class="actions"><button class="btn primary" type="button" id="aGo">${tr('Start the clock')}</button>${skip}</div>`; }
+    else if (V.role === 'exp') { status = tr('You are an Expert'); sub = tr('Waiting for {0} to start the clock.', esc(V.defName)); more = host ? `<div class="actions"><button class="btn" type="button" id="aGo">${tr('Start the clock')}</button>${skip}</div>` : ''; }
+    else { status = tr('Watching this round'); sub = tr('You join when the next game starts.'); }
+  } else if (ph === 'play') {
+    if (V.role === 'def') { status = tr('Describe what you see. Be precise.'); sub = tr('Only cut, press or submit when the Experts agree.'); }
+    else { status = tr('Help {0} defuse it!', esc(V.defName)); sub = tr('Ask what is on the bomb, then find the rule in your pages.'); }
+    more = skip ? `<div class="actions">${skip}</div>` : '';
+  } else if (ph === 'result') {
+    const last = V.round + 1 >= V.rounds;
+    status = V.result && V.result.won ? tr('Defused!') : V.result && V.result.skipped ? tr('Round skipped') : tr('Boom!');
+    sub = host ? '' : tr('Waiting for the host to continue.');
+    more = host ? `<div class="actions"><button class="btn primary" type="button" id="aNext">${last ? tr('Final scores') : tr('Next round')}</button></div>` : '';
+  } else if (ph === 'over') {
+    status = tr('Game over'); sub = host ? '' : tr('The host starts the next game.');
+    more = `<div class="actions"><button class="btn" type="button" id="aResults">${tr('Final scores')}</button>${host ? `<button class="btn primary" type="button" id="aNew">${tr('New game')}</button>` : ''}</div>`;
+  }
+  $('act').classList.toggle('mine', ph === 'ready' && V.role === 'def');
+  $('status').textContent = status;
+  $('sub').innerHTML = sub;
+  setHTML($('actMore'), more);
+}
+function renderLog() {
+  const log = V.log || [];
+  $('logLast').textContent = log.length ? log[log.length - 1] : tr('Game log');
+  $('logList').innerHTML = log.slice().reverse().map(t => `<li>${esc(t)}</li>`).join('');
+  $('logList').setAttribute('start', log.length);
+}
+function keepAwake() {
+  const want = !!(V && V.phase !== 'lobby') && document.visibilityState === 'visible';
+  if (want && !wakeLock && navigator.wakeLock) {
+    navigator.wakeLock.request('screen').then(l => { wakeLock = l; l.addEventListener('release', () => { wakeLock = null; }); }).catch(() => {});
+  } else if (!want && wakeLock) { try { wakeLock.release(); } catch (e) { /* skip */ } wakeLock = null; }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+
+/* ---- sound ---- */
+let ac = null;
+function audio() { try { if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (C) ac = new C(); } if (ac && ac.state === 'suspended') ac.resume(); } catch (e) { /* skip */ } return ac; }
+function beep(f, d, type, vol) {
+  if (getItem(LS, 'df-sound') === false) return;
+  const a = audio(); if (!a || a.state !== 'running') return;
+  try { const o = a.createOscillator(), g = a.createGain(); o.type = type || 'square'; o.frequency.value = f; g.gain.value = vol || .05; o.connect(g); g.connect(a.destination); o.start(); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + d); o.stop(a.currentTime + d + .02); } catch (e) { /* skip */ }
+}
+document.addEventListener('pointerdown', () => { audio(); }, { once: true });
+
+/* ---- the colour pads flash on the Defuser's screen (never re-render the page for it) ---- */
+let simonT = 0;
+setInterval(() => {
+  simonT++;
+  if (!V || V.phase !== 'play' || V.role !== 'def' || !V.bomb) return;
+  V.bomb.modules.forEach((m, mi) => {
+    if (m.t !== 'simon' || m.done) return;
+    const len = m.seq.length, k = simonT % (len * 2 + 6);
+    document.querySelectorAll(`[data-simon="${mi}"]`).forEach(root => {   /* the zoomed module and its slot on the bomb */
+      root.querySelectorAll('.pad.lit').forEach(p => p.classList.remove('lit'));
+      if (k < len * 2 && k % 2 === 0) { const pad = root.querySelector(`.pad[data-c="${m.seq[k / 2]}"]`); if (pad) pad.classList.add('lit'); }
+    });
+  });
+}, 380);
+
+/* ================= modals ================= */
+function openModal(html, kind) { $('sheet').innerHTML = html; $('sheet').dataset.kind = kind || ''; $('modal').hidden = false; const f = $('sheet').querySelector('button, input, select'); if (f && kind !== 'results') f.focus(); }
+function closeModal() { $('modal').hidden = true; $('sheet').innerHTML = ''; $('sheet').dataset.kind = ''; }
+function openRules() {
+  openModal(`<h2>${tr('How to <span>play</span>', '')}</h2>
+  <p class="lede">${tr('A bomb-defusal game for a table of friends, each on their own phone.')}</p>
+  <ul class="rules">
+    <li><b>${tr('Two sides.')}</b> ${tr('One player is the Defuser: they see the bomb but not the manual. Everyone else is an Expert: they hold pages of the manual but cannot see the bomb.')}</li>
+    <li><b>${tr('Talk.')}</b> ${tr('The Defuser describes what is on the bomb. The Experts find the matching rule and say what to do. No peeking at each other\'s screens!')}</li>
+    <li><b>${tr('Split manual.')}</b> ${tr('The pages are shared out between the Experts, so find out who holds the page you need. The rules change every round, so you cannot learn them by heart.')}</li>
+    <li><b>${tr('Modules.')}</b> ${tr('Wires, a big button, a symbol keypad, colour pads and a letter lock. Defuse every one before the clock runs out.')}</li>
+    <li><b>${tr('Strikes.')}</b> ${tr('Every mistake is a strike and makes the clock run faster. Too many strikes and the bomb blows.')}</li>
+    <li><b>${tr('Rotation.')}</b> ${tr('Each round the next player becomes the Defuser.')}</li>
+    <li><b>${tr('Points.')}</b> ${tr('Everyone scores for the team each round: 10 per module, 20 for defusing it, minus 5 per strike. The Defuser also earns up to 20 speed points.')}</li>
+  </ul>
+  <div class="sheet-actions"><button class="btn primary" type="button" data-close>${tr('Got it')}</button></div>`);
+}
+function rankedOrder() { return V.players.map((p, i) => i).sort((a, b) => V.players[b].score - V.players[a].score); }
+function scoreList() { return `<ol class="order">${rankedOrder().map((i, k) => { const p = V.players[i]; return `<li class="${i === V.me ? 'me-row' : ''}"><span class="pl">${k + 1}</span><span class="nm">${esc(p.name)}</span><span class="pts">${p.score}<small>${tr('{0} wins', p.wins)}</small></span></li>`; }).join('')}</ol>`; }
+function openResults() {
+  if (!V || V.phase !== 'over') return;
+  const order = rankedOrder();
+  const top = V.players[order[0]].score;
+  const winners = order.filter(i => V.players[i].score === top);
+  const host = isHostRole();
+  const btns = host
+    ? `<button class="btn" type="button" data-close>${tr('Close')}</button><button class="btn" type="button" id="mLobby">${tr('Back to lobby')}</button><button class="btn primary" type="button" id="mNew">${tr('New game')}</button>`
+    : `<button class="btn primary" type="button" data-close>${tr('Close')}</button>`;
+  openModal(`<h2>${tr('Team score')} <span>${V.team}</span></h2>
+    <p class="lede">${tr('Top of the table: {0}', esc(winners.map(i => V.players[i].name).join(' & ')))}</p>
+    ${scoreList()}<div class="sheet-actions">${btns}</div>`, 'results');
+}
+function openScores() {
+  if (!V) return;
+  openModal(`<h2>${tr('Table')} <span>${tr('scores')}</span></h2>
+    <p class="lede">${tr('Team score')}: ${V.team}.${V.waiting && V.waiting.length ? ' ' + tr('Waiting to join: {0}.', esc(V.waiting.join(', '))) : ''}</p>
+    ${scoreList()}<div class="sheet-actions"><button class="btn primary" type="button" data-close>${tr('Close')}</button></div>`);
+}
+function openLeave() {
+  openModal(`<h2>${role === 'host' ? tr('Close the <span>room</span>?', '') : tr('Leave the <span>room</span>?', '')}</h2>
+    <p class="lede">${role === 'host' ? tr('This closes the room for everyone in it.') : tr('You can rejoin with the same code and name.')}</p>
+    <div class="sheet-actions"><button class="btn" type="button" data-close>${tr('Stay')}</button><button class="btn primary" type="button" id="mLeave">${role === 'host' ? tr('Close room') : tr('Leave')}</button></div>`);
+}
+
+/* ================= starting things ================= */
+function readName() {
+  const v = ($('hName').value || '').trim().slice(0, 14);
+  if (!v) { homeMsg = tr('Type your name first.'); homeErr = true; renderHome(); $('hName').focus(); return false; }
+  myName = v; setItem(LS, 'df-name', v);
+  return true;
+}
+function createRoom() {
+  if (!readName()) return;
+  if (waitNet(createRoom)) return;
+  if (!netReady()) { homeMsg = tr("Couldn't load the connection tools. Check your internet and reload."); homeErr = true; renderHome(); return; }
+  role = 'host'; roomCode = (window.GN && GN.code()) || newCode(); hostSess = rid(); shownOver = null; lastKey = '';
+  S = baseState('room', getItem(LS, 'df-opts'));
+  S.players.push(newPlayer(me, myName));
+  history.replaceState(null, '', '#' + roomCode);
+  openHostPeer(); startHostRelay();
+  changed();
+}
+function reopenRoom() {
+  const g = getItem(LS, 'df-host');
+  if (!g || !g.S) return;
+  if (!readName()) return;
+  if (waitNet(reopenRoom)) return;
+  if (!netReady()) { homeMsg = tr("Couldn't load the connection tools. Check your internet and reload."); homeErr = true; renderHome(); return; }
+  role = 'host'; roomCode = g.code; hostSess = rid(); S = g.S;
+  const hp = S.players.find(p => p.id === S.hostId);
+  if (hp) { hp.id = me; hp.name = myName; }
+  S.order = S.order.map(id => id === S.hostId ? me : id);
+  if (S.defId === S.hostId) S.defId = me;
+  if (S.pages && S.pages[S.hostId]) { S.pages[me] = S.pages[S.hostId]; delete S.pages[S.hostId]; }
+  S.hostId = me;
+  shownOver = S.phase === 'over' ? S.game : null; lastKey = '';
+  if (S.phase === 'play') S.endsAt = Date.now() + (S.savedLeft || 60000);
+  history.replaceState(null, '', '#' + roomCode);
+  openHostPeer(); startHostRelay();
+  normalizeHost();
+  changed();
+}
+function joinFromForm() {
+  if (!readName()) return;
+  const code = ($('hCode').value || '').toUpperCase().replace(/[^A-Z]/g, '');
+  if (code.length !== 4) { homeMsg = tr('Room codes are 4 letters.'); homeErr = true; renderHome(); return; }
+  if (waitNet(joinFromForm)) return;
+  if (!netReady()) { homeMsg = tr("Couldn't load the connection tools. Check your internet and reload."); homeErr = true; renderHome(); return; }
+  history.replaceState(null, '', '#' + code);
+  pickFor = ''; shownOver = null; lastKey = '';
+  joinRoom(code);
+}
+
+/* ================= events ================= */
+$('hCreate').addEventListener('click', createRoom);
+$('hReopen').addEventListener('click', reopenRoom);
+$('joinForm').addEventListener('submit', e => { e.preventDefault(); joinFromForm(); });
+$('hRules').addEventListener('click', openRules);
+$('hName').addEventListener('input', () => { if (homeErr) { homeMsg = ''; homeErr = false; $('homeMsg').textContent = ''; } });
+document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => { LANG = b.dataset.lang; setItem(LS, 'df-lang', LANG); loc.tab = loc.tab; $('stage')._h = ''; $('hud')._h = ''; $('actMore')._h = ''; render(); }));
+
+/* look picker (home screen and the Menu): A Bomb desk or B Army crate, remembered on this phone */
+function pickLook(k) { window.DF_LOOK(k === 'b' ? 'b' : 'a', !DEMO); applyLang(); }
+document.querySelectorAll('#home [data-look]').forEach(b => b.addEventListener('click', () => pickLook(b.dataset.look)));
+
+$('lStart').addEventListener('click', () => act('start'));
+function sendSettings() { const o = fixOpts({ mods: $('lMods').value, mins: $('lMins').value, strikes: $('lStr').value, turns: $('lTurns').value }); setItem(LS, 'df-opts', o); act('settings', o); }
+['lMods', 'lMins', 'lStr', 'lTurns'].forEach(id => $(id).addEventListener('change', sendSettings));
+$('lPlayers').addEventListener('click', e => { const b = e.target.closest('[data-remove]'); if (b) act('remove', { id: b.dataset.remove }); });
+$('lRules').addEventListener('click', openRules);
+$('lLeave').addEventListener('click', openLeave);
+$('lCopy').addEventListener('click', () => {
+  const link = shareLink(), msg = $('lCopyMsg');
+  const done = t => { msg.textContent = t; setTimeout(() => { msg.textContent = ''; }, 2500); };
+  if (navigator.share) {
+    navigator.share({ title: 'Defuse', text: tr('Join my Defuse room. Code: {0}', roomCode), url: link }).catch(() => {});
+    return;
+  }
+  const pickText = () => { const r = document.createRange(); r.selectNodeContents($('lLink')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done(tr('Link selected. Copy it from here.')); };
+  try { navigator.clipboard.writeText(link).then(() => done(tr('Link copied. Send it to your friends.')), pickText); } catch (e) { pickText(); }
+});
+
+/* the Defuser's taps (one handler for every module) */
+$('stage').addEventListener('click', e => {
+  const t = e.target.closest('[data-act]');
+  if (!t || !V) return;
+  const a = t.dataset.act, mi = +t.dataset.m;
+  if (a === 'tab') { loc.tab = t.dataset.id; $('stage')._h = ''; renderStage(); return; }
+  if (V.phase !== 'play' || V.role !== 'def' || !V.bomb) return;
+  const m = V.bomb.modules[mi];
+  if (a === 'names') { loc.names = t.checked; renderStage(); return; }
+  if (a === 'sound') { setItem(LS, 'df-sound', t.checked); return; }
+  if (a === 'rot') { rotate(t.dataset.d); return; }
+  if (a === 'unzoom') { loc.zoom = null; loc.pop = true; renderHud(); renderStage(); return; }
+  if (a === 'zoom') {
+    if (!m || Date.now() - (loc.dragAt || 0) < 350) return;   /* a drag that ended on a slot is not a tap */
+    loc.from = t.getBoundingClientRect(); loc.zoom = mi; loc.anim = true; renderHud(); renderStage(); return;
+  }
+  if (!m || m.done) return;
+  if (a === 'wsel') { loc.sel[mi] = +t.dataset.i; renderStage(); }
+  else if (a === 'wcut') { const w = loc.sel[mi]; loc.sel[mi] = null; if (w != null) act('mod', { i: mi, a: 'cut', w }); renderStage(); }
+  else if (a === 'sym') act('mod', { i: mi, a: 'sym', s: +t.dataset.s });
+  else if (a === 'pad') act('mod', { i: mi, a: 'pad', c: t.dataset.c });
+  else if (a === 'pup' || a === 'pdn') { const cur = loc.pass[mi] || (loc.pass[mi] = [0, 0, 0, 0, 0]), j = +t.dataset.j; cur[j] = (cur[j] + (a === 'pup' ? 1 : 5)) % 6; renderStage(); }
+  else if (a === 'psub') { const cur = loc.pass[mi] || [0, 0, 0, 0, 0]; act('mod', { i: mi, a: 'submit', word: m.cols.map((c, j) => c[cur[j]]).join('') }); }
+});
+/* the big button: tap or hold, judged when you let go */
+$('stage').addEventListener('pointerdown', e => {
+  const b = e.target.closest('.bigbtn');
+  if (!b || !V || V.phase !== 'play' || V.role !== 'def') return;
+  e.preventDefault();
+  loc.hold = { m: +b.dataset.m, t: Date.now(), el: b };
+  b.classList.add('held');
+  const st = b.parentNode.querySelector('.strip'); if (st) st.classList.add('on');
+  beep(300, .05, 'square', .04);
+});
+function endHold() {
+  const h = loc.hold;
+  if (!h) return;
+  loc.hold = null;
+  h.el.classList.remove('held');
+  const st = h.el.parentNode && h.el.parentNode.querySelector('.strip'); if (st) st.classList.remove('on');
+  act('mod', { i: h.m, a: 'press', held: Date.now() - h.t >= 500, sec: Math.ceil(Math.max(0, localEnd - Date.now()) / 1000) });
+}
+document.addEventListener('pointerup', endHold);
+document.addEventListener('pointercancel', endHold);
+$('stage').addEventListener('contextmenu', e => { if (e.target.closest('.bigbtn')) e.preventDefault(); });
+/* turning the bomb: drag anywhere on it (a short tap still opens the slot under your finger) */
+let drag = null;
+$('stage').addEventListener('pointerdown', e => {
+  if (!e.target.closest('#stage3d') || e.button > 0) return;
+  drag = { x: e.clientX, y: e.clientY, rx: loc.rx, ry: loc.ry, id: e.pointerId, moved: false };
+});
+$('stage').addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.moved) {
+    if (Math.hypot(dx, dy) < 7) return;
+    drag.moved = true;
+    try { $('stage3d').setPointerCapture(e.pointerId); } catch (x) { /* skip */ }
+  }
+  loc.ry = drag.ry + dx * 0.5;
+  loc.rx = Math.max(-90, Math.min(90, drag.rx - dy * 0.5));
+  const c = $('case');
+  if (c) { c.classList.remove('anim'); c.style.setProperty('--rx', loc.rx + 'deg'); c.style.setProperty('--ry', loc.ry + 'deg'); }
+});
+function endDrag() { if (drag && drag.moved) loc.dragAt = Date.now(); drag = null; }
+document.addEventListener('pointerup', endDrag);
+document.addEventListener('pointercancel', endDrag);
+$('stage').addEventListener('keydown', e => { const s = e.target.closest('[data-act="zoom"]'); if (s && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); s.click(); } });
+
+$('actMore').addEventListener('click', e => {
+  if (e.target.closest('#aGo')) act('go');
+  else if (e.target.closest('#aSkip')) act('skip');
+  else if (e.target.closest('#aNext')) act('next');
+  else if (e.target.closest('#aNew')) { closeModal(); act('next'); }
+  else if (e.target.closest('#aResults')) openResults();
+});
+$('btnRules').addEventListener('click', openRules);
+$('btnScores').addEventListener('click', openScores);
+$('btnLeave').addEventListener('click', openLeave);
+$('btnMenu').addEventListener('click', () => {
+  openModal(`<h2>${tr('Menu')}</h2>
+    <div class="menu-list">
+      <button class="btn" type="button" id="mmRules">${tr('Rules')}</button>
+      <button class="btn" type="button" id="mmScores">${tr('Scores')}</button>      ${V && V.phase === 'over' ? `<button class="btn" type="button" id="mmResults">${tr('Final scores')}</button>` : ''}
+      <button class="btn" type="button" id="mmLeave">${role === 'host' ? tr('Close room') : tr('Leave room')}</button>
+    </div>
+    <div class="sheet-actions"><button class="btn primary" type="button" data-close>${tr('Back to the game')}</button></div>`);
+  applyLang();
+});
+$('modal').addEventListener('click', e => {
+  if (e.target === $('modal') || e.target.closest('[data-close]')) closeModal();
+  else if (e.target.closest('#mmRules')) openRules();
+  else if (e.target.closest('#mmScores')) openScores();
+  else if (e.target.closest('#mmResults')) openResults();
+  else if (e.target.closest('#mmLeave')) openLeave();
+  else if (e.target.closest('[data-look]')) { pickLook(e.target.closest('[data-look]').dataset.look); }
+  else if (e.target.closest('#mNew')) { closeModal(); act('next'); }
+  else if (e.target.closest('#mLobby')) { closeModal(); act('lobby'); }
+  else if (e.target.closest('#mLeave')) { closeModal(); leave(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
+window.addEventListener('pagehide', () => { if (role === 'guest' && hostConn && hostConn.open) { try { hostConn.send({ t: 'away' }); } catch (e) { /* skip */ } } });
+window.addEventListener('beforeunload', e => { if (role === 'host' && conns.size && !window.GN_LEAVING) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ================= demo (?demo=def | exp | lobby): a frozen round on this phone only, for previews and the design lab ================= */
+function startDemo(kind) {
+  myName = 'You'; role = 'host'; roomCode = 'DEMO'; hostSess = rid();
+  S = baseState('room', { mods: 4, mins: 5, strikes: 3, turns: 1 });
+  S.players.push(newPlayer(me, 'You'));
+  ['Sami', 'Layla', 'Omar'].forEach((n, i) => S.players.push(newPlayer('demo' + i, n)));
+  setNet('Demo');
+  if (kind === 'lobby') { changed(); return; }
+  S.game = 1; S.order = S.players.map(p => p.id); S.rounds = 4; S.round = 0;
+  S.defId = kind === 'exp' ? 'demo0' : me;
+  const g = makeRound(20261128, { mods: 5 });
+  S.rules = g.rules; S.bomb = g.bomb; S.totalMs = 300000;
+  S.pages = dealPages(rng(7), S.order.filter(id => id !== S.defId));
+  S.bomb.modules[S.bomb.modules.length - 1].done = true;
+  S.players.forEach((p, i) => { p.score = [40, 35, 40, 25][i]; });
+  S.strikes = 1; S.phase = 'play'; S.endsAt = Date.now() + 247000;
+  step();
+  if (kind === 'result') { S.bomb.modules.forEach(m => { m.done = true; }); end(true); }
+  else if (kind === 'boom') end(false, 'strikes');
+  else if (kind === 'over') { S.round = S.rounds - 1; end(true); next(); }
+  else if (kind === 'menu') $('btnMenu').click();
+  else if (kind === 'zoom') { loc.zoom = 2; $('stage')._h = ''; renderHud(); renderStage(); }
+  else if (kind === 'side') { loc.rx = -38; loc.ry = 58; $('stage')._h = ''; renderStage(); }
+  else if (kind === 'under') { loc.rx = 52; loc.ry = -24; $('stage')._h = ''; renderStage(); }
+}
+const DEMO = (location.search.match(/[?&]demo=(def|exp|lobby|home|result|boom|over|rules|menu|zoom|side|under)/) || [])[1] || '';
+
+/* ================= boot ================= */
+(function boot() {
+  if (DEMO === 'home') { render(); return; }
+  if (DEMO === 'rules') { render(); openRules(); return; }
+  if (DEMO) { startDemo(DEMO); return; }
+  const hashCode = (location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z]/g, '');
+  if (hashCode.length === 4) $('hCode').value = hashCode;
+  const savedGuest = getItem(LS, 'df-guest');
+  const savedHost = getItem(LS, 'df-host');
+  render();
+  if (!onlineOK) return;
+  NET.then(() => {
+    if (role) return;
+    if (window.GN && GN.code()) { $('hName').value = GN.name(); if (GN.isHost()) createRoom(); else { $('hCode').value = GN.code(); joinFromForm(); } return; }
+    if (myName && savedHost && savedHost.code && hashCode === savedHost.code && netReady()) { reopenRoom(); return; }
+    if (myName && savedGuest && savedGuest.code && (!hashCode || hashCode === savedGuest.code) && netReady()) { joinRoom(savedGuest.code); return; }
+    if (hashCode.length === 4) { homeMsg = myName ? tr('Tap Join room to join room {0}.', hashCode) : tr('Type your name, then tap Join room to join room {0}.', hashCode); renderHome(); }
+  });
+})();
+})();
+</script>
+
+</html>
