@@ -559,6 +559,7 @@ body { background-image: radial-gradient(ellipse at 50% 12%, var(--bg-glow), var
         <label><span data-t>Time per bomb</span> <select class="input" id="lMins"><option value="3">3 minutes</option><option value="5">5 minutes</option><option value="7">7 minutes</option></select></label>
         <label><span data-t>Strikes allowed</span> <select class="input" id="lStr"><option value="2">2</option><option value="3">3</option></select></label>
         <label><span data-t>Turns as Defuser</span> <select class="input" id="lTurns"><option value="1">1 each</option><option value="2">2 each</option></select></label>
+        <label><span data-t>Manual</span> <select class="input" id="lManual"><option value="split">Split between Experts</option><option value="full">Every Expert sees it all</option></select></label>
       </div>
       <div class="row" id="lHost" style="flex-direction: column; align-items: stretch;">
         <button class="btn primary" id="lStart" type="button" data-t>Start game</button>
@@ -820,7 +821,7 @@ const rid = () => Math.random().toString(36).slice(2, 10) + Math.random().toStri
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function fixOpts(o) {
   o = o || {};
-  return { mods: MODS.includes(+o.mods) ? +o.mods : 3, mins: MINS.includes(+o.mins) ? +o.mins : 5, strikes: STRIKES.includes(+o.strikes) ? +o.strikes : 3, turns: TURNS.includes(+o.turns) ? +o.turns : 1 };
+  return { mods: MODS.includes(+o.mods) ? +o.mods : 3, mins: MINS.includes(+o.mins) ? +o.mins : 5, strikes: STRIKES.includes(+o.strikes) ? +o.strikes : 3, turns: TURNS.includes(+o.turns) ? +o.turns : 1, manual: o.manual === 'full' ? 'full' : 'split' };
 }
 
 /* Arabic: English text is the key. Anything missing simply shows in English. */
@@ -925,6 +926,9 @@ const AR = {
   "Turn the bomb": "تدوير القنبلة", "Turn to the left side": "أدرها لترى الجانب الأيسر", "Turn to the right side": "أدرها لترى الجانب الأيمن",
   "Tip it to see the top": "أمِلها لترى الأعلى", "Tip it to see the bottom": "أمِلها لترى الأسفل", "Front": "الأمام",
   "Drag to turn the bomb: serial number on top, batteries on the sides, indicators underneath. Tap a module to work on it.": "اسحب لتدوير القنبلة: الرقم التسلسلي في الأعلى، والبطاريات على الجانبين، والمؤشرات في الأسفل. المس وحدة للعمل عليها.",
+  "Manual": "الدليل", "Split between Experts": "مقسوم بين الخبراء", "Every Expert sees it all": "كل خبير يرى الدليل كاملاً",
+  "{0} is the Defuser. You have the whole manual below. Look it over now.": "{0} هو المُفكِّك. معك الدليل كاملاً أدناه. اطّلع عليه الآن.",
+  "For an easier game the host can set Manual to \"Every Expert sees it all\".": "للعبة أسهل يمكن للمضيف ضبط «الدليل» على «كل خبير يرى الدليل كاملاً».",
   "Look": "المظهر", "Bomb desk": "طاولة القنبلة", "Army crate": "صندوق عسكري"
 };
 
@@ -998,7 +1002,9 @@ function startRound() {
   S.rules = g.rules; S.bomb = g.bomb; S.strikes = 0; S.result = null; S.defOff = 0; S.endsAt = 0;
   S.totalMs = S.opts.mins * 60000;
   const experts = S.order.filter(id => id !== S.defId && idxOf(id) >= 0);
-  S.pages = dealPages(rng((Math.random() * 4294967296) >>> 0), experts);
+  S.pages = S.opts.manual === 'full'
+    ? Object.fromEntries(experts.map(id => [id, PAGES.slice()]))   /* "every Expert sees it all": no splitting */
+    : dealPages(rng((Math.random() * 4294967296) >>> 0), experts);
   S.phase = 'ready';
   addLog(`Round ${S.round + 1}: ${S.players[idxOf(S.defId)].name} is the Defuser.`);
   step();
@@ -1561,8 +1567,8 @@ function renderLobby() {
     const rm = host && p.id !== V.hostId ? `<button class="x" type="button" data-remove="${esc(p.id)}" aria-label="${esc(tr('Remove'))} ${esc(p.name)}">${tr('Remove')}</button>` : '';
     return `<li><span class="dot ${dot}" aria-hidden="true"></span><span class="nm">${esc(p.name)}${p.id === me ? ' ' + tr('(you)') : ''}</span><span class="note">${tag}</span>${rm}</li>`;
   }).join('') + (V.waiting.length ? `<li><span class="nm note">${tr('Waiting')}: ${esc(V.waiting.join(', '))}</span></li>` : '');
-  $('lMods').value = String(V.opts.mods); $('lMins').value = String(V.opts.mins); $('lStr').value = String(V.opts.strikes); $('lTurns').value = String(V.opts.turns);
-  ['lMods', 'lMins', 'lStr', 'lTurns'].forEach(id => { $(id).disabled = !host; });
+  $('lMods').value = String(V.opts.mods); $('lMins').value = String(V.opts.mins); $('lStr').value = String(V.opts.strikes); $('lTurns').value = String(V.opts.turns); $('lManual').value = V.opts.manual || 'split';
+  ['lMods', 'lMins', 'lStr', 'lTurns', 'lManual'].forEach(id => { $(id).disabled = !host; });
   $('lHost').hidden = !host;
   $('lStart').disabled = n < MIN_PLAYERS;
   $('lNote').textContent = host
@@ -1633,7 +1639,7 @@ setInterval(drawClock, 250);
 
 function holdersHTML() {
   const h = V.holders || {};
-  if (new Set(PAGES.flatMap(p => h[p] || [])).size <= 1) return '';
+  if (V.opts.manual === 'full' || new Set(PAGES.flatMap(p => h[p] || [])).size <= 1) return '';   /* nothing to work out when everyone has every page */
   const rows = PAGES.filter(p => h[p]).map(p => `<span><b>${tr(PNAME[p])}</b> · ${esc(h[p].join(', '))}</span>`).join('');
   return rows ? `<div class="holders" aria-label="${esc(tr('Who holds which page'))}">${rows}</div>` : '';
 }
@@ -1739,7 +1745,7 @@ function readyHTML() {
     <p>${tr('You will see the bomb, but not the manual. Describe everything you see out loud. The Experts have the rules.')}</p>
     <p>${tr('Do not look at the Experts\' screens. Tap the start button when everyone is ready: the clock starts at once.')}</p></div>${holdersHTML()}`;
   if (V.role === 'exp') return `<div class="card"><span class="tagrole">${tr('Round {0}', V.round + 1)}</span><h2>${tr('You are an <span>Expert</span>', '')}</h2>
-    <p>${tr('{0} is the Defuser. You hold the pages below. Look them over now, and work out who else holds which page.', esc(V.defName))}</p></div>${holdersHTML()}${manualHTML()}`;
+    <p>${V.opts.manual === 'full' ? tr('{0} is the Defuser. You have the whole manual below. Look it over now.', esc(V.defName)) : tr('{0} is the Defuser. You hold the pages below. Look them over now, and work out who else holds which page.', esc(V.defName))}</p></div>${holdersHTML()}${manualHTML()}`;
   return `<div class="card"><h2>${tr('Next round')}</h2><p>${tr('You join when the next game starts.')}</p></div>`;
 }
 function resultHTML() {
@@ -1858,7 +1864,7 @@ function openRules() {
   <ul class="rules">
     <li><b>${tr('Two sides.')}</b> ${tr('One player is the Defuser: they see the bomb but not the manual. Everyone else is an Expert: they hold pages of the manual but cannot see the bomb.')}</li>
     <li><b>${tr('Talk.')}</b> ${tr('The Defuser describes what is on the bomb. The Experts find the matching rule and say what to do. No peeking at each other\'s screens!')}</li>
-    <li><b>${tr('Split manual.')}</b> ${tr('The pages are shared out between the Experts, so find out who holds the page you need. The rules change every round, so you cannot learn them by heart.')}</li>
+    <li><b>${tr('Split manual.')}</b> ${tr('The pages are shared out between the Experts, so find out who holds the page you need. The rules change every round, so you cannot learn them by heart.')} ${tr('For an easier game the host can set Manual to "Every Expert sees it all".')}</li>
     <li><b>${tr('Modules.')}</b> ${tr('Wires, a big button, a symbol keypad, colour pads and a letter lock. Defuse every one before the clock runs out.')}</li>
     <li><b>${tr('Strikes.')}</b> ${tr('Every mistake is a strike and makes the clock run faster. Too many strikes and the bomb blows.')}</li>
     <li><b>${tr('Rotation.')}</b> ${tr('Each round the next player becomes the Defuser.')}</li>
@@ -1955,8 +1961,8 @@ function pickLook(k) { window.DF_LOOK(k === 'b' ? 'b' : 'a', !DEMO); applyLang()
 document.querySelectorAll('#home [data-look]').forEach(b => b.addEventListener('click', () => pickLook(b.dataset.look)));
 
 $('lStart').addEventListener('click', () => act('start'));
-function sendSettings() { const o = fixOpts({ mods: $('lMods').value, mins: $('lMins').value, strikes: $('lStr').value, turns: $('lTurns').value }); setItem(LS, 'df-opts', o); act('settings', o); }
-['lMods', 'lMins', 'lStr', 'lTurns'].forEach(id => $(id).addEventListener('change', sendSettings));
+function sendSettings() { const o = fixOpts({ mods: $('lMods').value, mins: $('lMins').value, strikes: $('lStr').value, turns: $('lTurns').value, manual: $('lManual').value }); setItem(LS, 'df-opts', o); act('settings', o); }
+['lMods', 'lMins', 'lStr', 'lTurns', 'lManual'].forEach(id => $(id).addEventListener('change', sendSettings));
 $('lPlayers').addEventListener('click', e => { const b = e.target.closest('[data-remove]'); if (b) act('remove', { id: b.dataset.remove }); });
 $('lRules').addEventListener('click', openRules);
 $('lLeave').addEventListener('click', openLeave);
@@ -2087,7 +2093,8 @@ function startDemo(kind) {
   S.defId = kind === 'exp' ? 'demo0' : me;
   const g = makeRound(20261128, { mods: 5 });
   S.rules = g.rules; S.bomb = g.bomb; S.totalMs = 300000;
-  S.pages = dealPages(rng(7), S.order.filter(id => id !== S.defId));
+  if (/[?&]manual=full/.test(location.search)) S.opts.manual = 'full';
+  S.pages = S.opts.manual === 'full' ? Object.fromEntries(S.order.filter(id => id !== S.defId).map(id => [id, PAGES.slice()])) : dealPages(rng(7), S.order.filter(id => id !== S.defId));
   S.bomb.modules[S.bomb.modules.length - 1].done = true;
   S.players.forEach((p, i) => { p.score = [40, 35, 40, 25][i]; });
   S.strikes = 1; S.phase = 'play'; S.endsAt = Date.now() + 247000;
